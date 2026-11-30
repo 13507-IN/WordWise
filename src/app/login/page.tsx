@@ -10,7 +10,13 @@ export default async function LoginPage() {
   if (session) redirect("/dashboard");
 
   return (
-    <AuthLayout title="Your exam plan, ready when you are." description="Sign in to continue your study schedule, practice sets and results.">
+    <AuthLayout
+      eyebrow="YOUR NEXT CHAPTER"
+      title="A language goal worth showing up for."
+      description="Make a small, steady progress towards something meaningful"
+      tags="話す · hablar · parler"
+      watermark="あ"
+    >
       <AuthForm mode="login" googleEnabled={googleSignInEnabled} />
     </AuthLayout>
   );

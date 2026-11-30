@@ -3,25 +3,26 @@ import { AuthLayout } from "@/components/auth-layout";
 export default function LoginLoading() {
   return (
     <AuthLayout
-      title="Your exam plan, ready when you are."
-      description="Sign in to continue your study schedule, practice sets and results."
+      eyebrow="YOUR NEXT CHAPTER"
+      title="A language goal worth showing up for."
+      description="Make a small, steady progress towards something meaningful"
+      tags="話す · hablar · parler"
+      watermark="あ"
     >
       <div className="auth-form" role="status" aria-live="polite">
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-          <span className="nav-inline-spinner" style={{ width: "20px", height: "20px" }} />
-          <h2 style={{ margin: 0, fontSize: "1.45rem" }}>Sign in to LinguaCamp</h2>
+        <div className="auth-header">
+          <span className="auth-eyebrow">GOOD TO SEE YOU</span>
+          <h2 className="auth-title">Welcome back.</h2>
+          <p className="auth-intro">Pick up where your last study session left off.</p>
         </div>
-        <p style={{ color: "var(--muted)", margin: "0 0 1.5rem" }}>
-          Loading your exam preparation session…
-        </p>
 
         <div style={{ display: "grid", gap: "1.25rem" }}>
           <div>
-            <div className="skeleton-line" style={{ width: "50px", height: "14px", marginBottom: "0.4rem" }} />
+            <div className="skeleton-line" style={{ width: "90px", height: "14px", marginBottom: "0.45rem" }} />
             <div className="skeleton-box" style={{ width: "100%", height: "44px" }} />
           </div>
           <div>
-            <div className="skeleton-line" style={{ width: "70px", height: "14px", marginBottom: "0.4rem" }} />
+            <div className="skeleton-line" style={{ width: "70px", height: "14px", marginBottom: "0.45rem" }} />
             <div className="skeleton-box" style={{ width: "100%", height: "44px" }} />
           </div>
           <div className="skeleton-box" style={{ width: "100%", height: "46px", marginTop: "0.5rem" }} />

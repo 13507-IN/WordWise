@@ -12,7 +12,13 @@ export default async function RegisterPage({ searchParams }: Props) {
   if (session) redirect("/onboarding");
 
   return (
-    <AuthLayout title="Start with the exam you chose." description="Create an account, choose a target level and turn your date into a practical study schedule.">
+    <AuthLayout
+      eyebrow="START YOUR JOURNEY"
+      title="A language goal worth showing up for."
+      description="Make a small, steady progress towards something meaningful"
+      tags="話す · hablar · parler"
+      watermark="あ"
+    >
       <AuthForm
         mode="register"
         googleEnabled={googleSignInEnabled}
