@@ -9,12 +9,12 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main className="site-shell policy-page">
-        <p className="eyebrow">LinguaCamp</p>
+        <p className="eyebrow">Fluentio</p>
         <h1>Privacy overview</h1>
         <p className="page-intro">This page describes the data handled by this application prototype. It is product documentation, not legal advice or a substitute for a reviewed commercial privacy policy.</p>
         <section>
           <h2>Account and study data</h2>
-          <p>LinguaCamp stores account details, examination preferences, preparation plans, practice attempts, mock answers and lesson progress in its configured PostgreSQL database. Authentication cookies are used to keep you signed in.</p>
+          <p>Fluentio stores account details, examination preferences, preparation plans, practice attempts, mock answers and lesson progress in its configured PostgreSQL database. Authentication cookies are used to keep you signed in.</p>
         </section>
         <section>
           <h2>Optional providers</h2>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <h2>Questions and requests</h2>
           <p>This MVP does not yet include self-service account deletion or a privacy-request workflow. Add and verify those controls, retention periods, provider terms and regional compliance requirements before opening the service commercially.</p>
         </section>
-        <Link className="text-link" href="/">Return to LinguaCamp</Link>
+        <Link className="text-link" href="/">Return to Fluentio</Link>
       </main>
       <SiteFooter />
     </>

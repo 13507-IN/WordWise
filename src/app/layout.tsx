@@ -16,17 +16,17 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "LinguaCamp | Prepare for the exam you chose",
-    template: "%s | LinguaCamp",
+    default: "Fluentio | Prepare for the exam you chose",
+    template: "%s | Fluentio",
   },
   description:
     "Exam-focused preparation plans and original practice for JLPT, DELE and DALF certifications with authentic pronunciation and AI tutoring.",
-  applicationName: "LinguaCamp",
+  applicationName: "Fluentio",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LinguaCamp",
+    title: "Fluentio",
   },
   formatDetection: {
     telephone: false,

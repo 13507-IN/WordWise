@@ -1,9 +1,9 @@
 /**
- * LinguaCamp Service Worker
+ * Fluentio Service Worker
  * Provides offline resilience, asset caching, and mobile PWA installation capabilities.
  */
 
-const CACHE_NAME = "linguacamp-pwa-v1";
+const CACHE_NAME = "fluentio-pwa-v1";
 
 const PRECACHE_ASSETS = [
   "/",

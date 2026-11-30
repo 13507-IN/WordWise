@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [user.email],
-        subject: "Reset your LinguaCamp password",
+        subject: "Reset your Fluentio password",
         text: `Use this one-time link within 30 minutes to reset your password: ${resetUrl.toString()}`,
       }),
     });

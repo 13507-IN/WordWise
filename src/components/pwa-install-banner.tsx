@@ -25,7 +25,7 @@ export function PwaInstallBanner() {
     if (isStandalone) return;
 
     // Check if user previously dismissed prompt
-    const dismissed = localStorage.getItem("linguacamp_pwa_dismissed");
+    const dismissed = localStorage.getItem("fluentio_pwa_dismissed");
     if (dismissed) {
       const dismissedTime = parseInt(dismissed, 10);
       // Suppress for 7 days
@@ -79,7 +79,7 @@ export function PwaInstallBanner() {
   function handleDismiss() {
     setShowBanner(false);
     try {
-      localStorage.setItem("linguacamp_pwa_dismissed", String(Date.now()));
+      localStorage.setItem("fluentio_pwa_dismissed", String(Date.now()));
     } catch {
       // Ignore
     }
@@ -88,13 +88,13 @@ export function PwaInstallBanner() {
   if (!showBanner) return null;
 
   return (
-    <aside className="pwa-install-banner" aria-label="Install LinguaCamp App">
+    <aside className="pwa-install-banner" aria-label="Install Fluentio App">
       <div className="pwa-banner-content">
         <div className="pwa-banner-icon">
           <Image src="/icons/icon-192.png" alt="" width={38} height={38} unoptimized />
         </div>
         <div className="pwa-banner-text">
-          <strong>Install LinguaCamp</strong>
+          <strong>Install Fluentio</strong>
           <span>
             {isIos
               ? "Tap Share ⎋ then 'Add to Home Screen' for the native mobile app experience."

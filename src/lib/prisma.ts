@@ -8,7 +8,7 @@ const globalForPrisma = globalThis as unknown as {
 function createPrismaClient() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("DATABASE_URL is required to connect LinguaCamp to PostgreSQL.");
+    throw new Error("DATABASE_URL is required to connect Fluentio to PostgreSQL.");
   }
 
   const adapter = new PrismaPg({ connectionString });

@@ -372,7 +372,7 @@ async function main() {
               prompt: { text: item.prompt, ...(item.context ? { context: item.context } : {}) },
               explanation: item.explanation,
               difficulty: levelData.sortOrder,
-              sourceLabel: "LinguaCamp original sample",
+              sourceLabel: "Fluentio original sample",
               isOfficial: false,
               options: {
                 create: item.options.map((text, optionIndex) => ({

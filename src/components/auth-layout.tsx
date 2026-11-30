@@ -32,7 +32,7 @@ export function AuthLayout({
 
         <div className="auth-aside-footer">
           <Link href="/" className="auth-back-link">
-            ← Back to LinguaCamp
+            ← Back to Fluentio
           </Link>
         </div>
 

@@ -391,7 +391,7 @@ export function AuthForm({
 
       {(mode === "login" || isRegister) && (
         <p className="auth-footer-copy">
-          {isRegister ? "Already have an account? " : "New to LinguaCamp? "}
+          {isRegister ? "Already have an account? " : "New to Fluentio? "}
           <Link
             href={isRegister ? "/login" : "/register"}
             className="auth-footer-link"

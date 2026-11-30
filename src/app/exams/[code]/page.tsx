@@ -77,7 +77,7 @@ export default async function ExamPage({ params }: Props) {
                     {exam.code === "JLPT" && (
                       <p className="exam-note">
                         JLPT assesses language knowledge, reading and listening. Writing and speaking
-                        activities in LinguaCamp are supplementary practice, not official JLPT sections.
+                        activities in Fluentio are supplementary practice, not official JLPT sections.
                       </p>
                     )}
                   </div>
@@ -92,7 +92,7 @@ export default async function ExamPage({ params }: Props) {
             <div>
               <h2 className="section-title">Practice by tested skill</h2>
               <p className="section-intro">
-                LinguaCamp keeps each exam’s sections separate in the study plan, attempts and mock checkpoints.
+                Fluentio keeps each exam’s sections separate in the study plan, attempts and mock checkpoints.
               </p>
             </div>
             <div className="exam-skills-list">

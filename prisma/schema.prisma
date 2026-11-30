@@ -222,7 +222,7 @@ model Question {
   prompt          Json
   explanation     String
   difficulty      Int                 @default(1)
-  sourceLabel     String              @default("Original LinguaCamp practice")
+  sourceLabel     String              @default("Original Fluentio practice")
   isOfficial      Boolean             @default(false)
   options         QuestionOption[]
   attempts        QuestionAttempt[]

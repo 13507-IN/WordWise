@@ -1,6 +1,6 @@
-# LinguaCamp
+# Fluentio
 
-LinguaCamp is an exam-oriented language-preparation MVP built with Next.js, TypeScript, Auth.js, Prisma 7 and PostgreSQL. Its core student journey is registration → exam onboarding → generated study plan → lessons and practice → timed mock checkpoint → progress dashboard.
+Fluentio is an exam-oriented language-preparation MVP built with Next.js, TypeScript, Auth.js, Prisma 7 and PostgreSQL. Its core student journey is registration → exam onboarding → generated study plan → lessons and practice → timed mock checkpoint → progress dashboard.
 
 ## Local setup
 
@@ -27,7 +27,7 @@ Prerequisites: Node.js 20.9 or later, npm, and Docker Compose or a PostgreSQL 16
    docker compose up -d postgres
    ```
 
-   The default development connection is `postgresql://postgres:postgres@localhost:5432/linguacamp?schema=public`; use it for both `DATABASE_URL` and `DIRECT_URL`. For Neon, use its pooled connection string for `DATABASE_URL` and its direct connection string for `DIRECT_URL`. Change both `.env` URLs and the compose password if you change the local database credentials.
+   The default development connection is `postgresql://postgres:postgres@localhost:5432/fluentio?schema=public`; use it for both `DATABASE_URL` and `DIRECT_URL`. For Neon, use its pooled connection string for `DATABASE_URL` and its direct connection string for `DIRECT_URL`. Change both `.env` URLs and the compose password if you change the local database credentials.
 
 4. Apply the checked-in migration and load original demo content:
 

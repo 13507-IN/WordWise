@@ -30,7 +30,7 @@ export default async function LibraryPage() {
         <div>
           <p className="eyebrow">{profile.targetLevel.exam.name} · {profile.targetLevel.code}</p>
           <h1>Content library</h1>
-          <p className="page-intro">Published lessons for your selected exam. Each item uses original LinguaCamp sample material.</p>
+          <p className="page-intro">Published lessons for your selected exam. Each item uses original Fluentio sample material.</p>
         </div>
       </div>
       {lessons.length ? (

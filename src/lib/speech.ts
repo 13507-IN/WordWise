@@ -89,7 +89,7 @@ export const VOICE_PROFILES: Record<VoiceProfileKey, VoiceProfile> = {
   },
 };
 
-const STORAGE_KEY_VOICE_PROFILE = "linguacamp_voice_profile";
+const STORAGE_KEY_VOICE_PROFILE = "fluentio_voice_profile";
 
 export function getSavedVoiceProfile(): VoiceProfileKey {
   if (typeof window === "undefined") return "soft";

@@ -664,7 +664,7 @@ async function main() {
             },
             explanation: item.explanation,
             difficulty: item.difficulty,
-            sourceLabel: item.isOfficial ? "Official syllabus specification" : "Original LinguaCamp practice",
+            sourceLabel: item.isOfficial ? "Official syllabus specification" : "Original Fluentio practice",
             isOfficial: item.isOfficial,
             options: {
               create: item.options.map((opt, idx) => ({
@@ -694,7 +694,7 @@ async function main() {
         },
         explanation: item.explanation,
         difficulty: item.difficulty,
-        sourceLabel: item.isOfficial ? "Official syllabus specification" : "Original LinguaCamp practice",
+        sourceLabel: item.isOfficial ? "Official syllabus specification" : "Original Fluentio practice",
         isOfficial: item.isOfficial,
         options: {
           create: item.options.map((opt, idx) => ({

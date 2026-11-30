@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LinguaCamp - Language Exam Preparation",
-    short_name: "LinguaCamp",
+    name: "Fluentio - Language Exam Preparation",
+    short_name: "Fluentio",
     description:
       "Master Japanese (JLPT), Spanish (DELE), and French (DALF) with exam-aligned practice, authentic voice pronunciation, and AI tutoring.",
     start_url: "/",

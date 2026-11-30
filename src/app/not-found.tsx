@@ -8,8 +8,8 @@ export default function NotFound() {
       <SiteHeader />
       <main className="not-found site-shell">
         <h1>That page isn’t here.</h1>
-        <p>Choose one of the available certification programs or return to the LinguaCamp home page.</p>
-        <Link className="button" href="/">Back to LinguaCamp</Link>
+        <p>Choose one of the available certification programs or return to the Fluentio home page.</p>
+        <Link className="button" href="/">Back to Fluentio</Link>
       </main>
       <SiteFooter />
     </>

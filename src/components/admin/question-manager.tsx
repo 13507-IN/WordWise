@@ -875,7 +875,7 @@ export function QuestionManager({
                     value={newIsOfficial ? "true" : "false"}
                     onChange={(e) => setNewIsOfficial(e.target.value === "true")}
                   >
-                    <option value="false">Original LinguaCamp Practice</option>
+                    <option value="false">Original Fluentio Practice</option>
                     <option value="true">Official Syllabus Sample</option>
                   </select>
                 </div>
@@ -1050,7 +1050,7 @@ export function QuestionManager({
                     value={editIsOfficial ? "true" : "false"}
                     onChange={(e) => setEditIsOfficial(e.target.value === "true")}
                   >
-                    <option value="false">Original LinguaCamp Practice</option>
+                    <option value="false">Original Fluentio Practice</option>
                     <option value="true">Official Syllabus Sample</option>
                   </select>
                 </div>

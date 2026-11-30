@@ -46,7 +46,7 @@ export default async function LessonPage({ params }: Props) {
         <p className="eyebrow">{lesson.module.examLevel.exam.name} · {lesson.module.examLevel.code} · {lesson.module.skill.toLowerCase()}</p>
         <h1>{lesson.title}</h1>
         <p className="page-intro">{lesson.summary}</p>
-        <div className="lesson-meta">{lesson.estimatedMinutes} minutes · Original LinguaCamp lesson</div>
+        <div className="lesson-meta">{lesson.estimatedMinutes} minutes · Original Fluentio lesson</div>
         {lesson.learningObjectives.length > 0 && (
           <section className="lesson-objectives">
             <h2>Learning objectives</h2>

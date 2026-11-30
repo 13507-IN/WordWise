@@ -126,7 +126,7 @@ export async function POST(request: Request) {
         },
         explanation: data.explanation,
         difficulty: data.difficulty,
-        sourceLabel: data.isOfficial ? "Official syllabus reference" : "Original LinguaCamp practice",
+        sourceLabel: data.isOfficial ? "Official syllabus reference" : "Original Fluentio practice",
         isOfficial: data.isOfficial,
         options: {
           create: data.options.map((opt, idx) => ({

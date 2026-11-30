@@ -228,7 +228,7 @@ export function LandingContent({
             <div data-motion="fade-up">
               <h2 className="section-title">Preparation that follows the exam</h2>
               <p className="section-intro">
-                LinguaCamp turns the date on your calendar into focused work you can complete each day.
+                Fluentio turns the date on your calendar into focused work you can complete each day.
               </p>
             </div>
             <MethodTimelineGraphic />
@@ -332,7 +332,7 @@ export function LandingContent({
                       ? `${featuredQuestion.examName} · ${featuredQuestion.levelCode}`
                       : "Practice preview"}
                   </h3>
-                  <p>Sample question · Original LinguaCamp practice</p>
+                  <p>Sample question · Original Fluentio practice</p>
                 </div>
                 <SimulationClockBadge />
               </div>
