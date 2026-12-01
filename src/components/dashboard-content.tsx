@@ -168,12 +168,23 @@ export function DashboardContent({ data }: { data: DashboardData }) {
             <div className="panel-head"><h2 id="weak-title">Topics to revisit</h2></div>
             {data.weakTopics.length ? (
               <ul className="plain-list weak-topic-list">
-                {data.weakTopics.map((item) => (
-                  <li key={item.skill}>
-                    <span>{skillLabels[item.skill] ?? item.skill}</span>
-                    <strong className="num">{item.correct}/{item.total}</strong>
-                  </li>
-                ))}
+                {data.weakTopics.map((item) => {
+                  const hasMistakes = item.correct < item.total;
+                  const query = hasMistakes
+                    ? { skill: item.skill, mode: "mistakes" }
+                    : { skill: item.skill };
+                  return (
+                    <li key={item.skill}>
+                      <Link className="weak-topic-link" href={{ pathname: "/practice", query }}>
+                        <span>{skillLabels[item.skill] ?? item.skill}</span>
+                        <span className="weak-topic-meta">
+                          <strong className="num">{item.correct}/{item.total}</strong>
+                          <span className="weak-drill-cta">Drill <ArrowRight size={12} aria-hidden="true" /></span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="empty-state">Complete a few practice questions to identify topics for revision.</p>

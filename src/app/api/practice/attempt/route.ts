@@ -63,9 +63,32 @@ export async function POST(request: Request) {
     },
   });
 
+  const history = await prisma.questionAttempt.findMany({
+    where: { userId: session.user.id, questionId: question.id, isCorrect: { not: null } },
+    orderBy: { attemptedAt: "desc" },
+    take: 25,
+    select: { isCorrect: true },
+  });
+
+  let streak = 0;
+  for (const item of history) {
+    if (item.isCorrect) {
+      streak += 1;
+    } else {
+      break;
+    }
+  }
+  const correctCount = history.filter((item) => item.isCorrect).length;
+
   return NextResponse.json({
     isCorrect,
     explanation: question.explanation,
     correctAnswer: correctOption ? { id: correctOption.id, label: correctOption.label } : null,
+    mastery: {
+      status: isCorrect ? "mastered" : "due",
+      attemptCount: history.length,
+      correctCount,
+      streak,
+    },
   });
 }

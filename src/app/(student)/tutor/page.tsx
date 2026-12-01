@@ -5,14 +5,21 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-export default async function TutorPage() {
+type Props = { searchParams: Promise<{ prompt?: string }> };
+
+export default async function TutorPage({ searchParams }: Props) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  const profile = await prisma.userProfile.findUnique({
-    where: { userId: session.user.id },
-    include: { targetLevel: { include: { exam: true } } },
-  });
+  const [profile, params] = await Promise.all([
+    prisma.userProfile.findUnique({
+      where: { userId: session.user.id },
+      include: { targetLevel: { include: { exam: true } } },
+    }),
+    searchParams,
+  ]);
   if (!profile?.targetLevel) redirect("/onboarding");
+
+  const initialPrompt = typeof params.prompt === "string" ? params.prompt.slice(0, 600) : "";
 
   return (
     <div className="student-page">
@@ -27,6 +34,7 @@ export default async function TutorPage() {
         examName={profile.targetLevel.exam.name}
         examCode={profile.targetLevel.exam.code}
         level={profile.targetLevel.code}
+        initialPrompt={initialPrompt}
       />
     </div>
   );

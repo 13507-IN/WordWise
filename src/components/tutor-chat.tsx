@@ -40,14 +40,16 @@ export function TutorChat({
   examCode,
   level = "N5",
   defaultLang,
+  initialPrompt = "",
 }: {
   examName?: string;
   examCode?: string;
   level?: string;
   defaultLang?: string;
+  initialPrompt?: string;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialPrompt);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [isListening, setIsListening] = useState(false);
