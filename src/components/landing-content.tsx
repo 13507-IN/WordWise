@@ -13,10 +13,10 @@ import Link from "next/link";
 import { HeroMotionStage } from "@/components/hero-motion-stage";
 import { LandingMotionDirector } from "@/components/landing-motion-director";
 import {
-  MethodTimelineGraphic,
   SimulationClockBadge,
   SkillRadarGraphic,
 } from "@/components/landing-motion-graphics";
+import { MethodScrollShowcase } from "@/components/method-scroll-showcase";
 import { PlanPreview } from "@/components/plan-preview";
 import { LandingFeaturesShowcase } from "@/components/landing-features-showcase";
 import { SiteFooter } from "@/components/site-footer";
@@ -222,34 +222,9 @@ export function LandingContent({
           <LandingFeaturesShowcase />
         </section>
 
-        {/* Interactive Method Timeline */}
-        <section className="how-section section" id="method">
-          <div className="site-shell how-inner">
-            <div data-motion="fade-up">
-              <h2 className="section-title">Preparation that follows the exam</h2>
-              <p className="section-intro">
-                Fluentio turns the date on your calendar into focused work you can complete each day.
-              </p>
-            </div>
-            <MethodTimelineGraphic />
-            <div className="how-grid">
-              <article className="how-item" data-motion="fade-up" data-delay="60">
-                <span className="how-step-num" aria-hidden="true">01</span>
-                <h3>Set your target</h3>
-                <p>Choose your certification, level, current proficiency, exam date and available study time.</p>
-              </article>
-              <article className="how-item" data-motion="fade-up" data-delay="160">
-                <span className="how-step-num" aria-hidden="true">02</span>
-                <h3>Follow a paced plan</h3>
-                <p>Build from foundations into section practice, timed sets, checkpoints and final revision.</p>
-              </article>
-              <article className="how-item" data-motion="fade-up" data-delay="260">
-                <span className="how-step-num" aria-hidden="true">03</span>
-                <h3>Adjust from evidence</h3>
-                <p>Question attempts and missed tasks show which skills need another focused session.</p>
-              </article>
-            </div>
-          </div>
+        {/* Interactive Scroll-Driven Method Timeline */}
+        <section className="how-section" id="method">
+          <MethodScrollShowcase />
         </section>
 
         {/* Plan Preview Component */}
