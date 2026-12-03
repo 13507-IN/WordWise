@@ -3197,15 +3197,131 @@ button {
 
 .practice-prompt-wrapper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin: 1.25rem 0 1rem;
+  margin: 1.25rem 0 0.85rem;
+}
+
+.practice-prompt-text-col {
+  flex: 1;
+  min-width: 0;
 }
 
 .practice-prompt-wrapper .practice-prompt {
   margin: 0;
-  flex: 1;
+}
+
+.practice-prompt-english,
+.question-context-english {
+  margin: 0.42rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 500;
+  animation: fadeIn 180ms ease-out;
+}
+
+.question-context-english {
+  margin-bottom: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgba(13, 148, 136, 0.22);
+}
+
+.practice-hint-zone {
+  margin: 0 0 1.15rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.practice-hint-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.practice-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-height: 32px;
+  padding: 0.28rem 0.68rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.practice-hint-btn:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: var(--ink);
+}
+
+.practice-hint-btn.is-active {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.practice-hint-btn.is-translate.is-active {
+  border-color: #0d7a6e;
+  background: rgba(13, 122, 110, 0.08);
+  color: #0e3835;
+}
+
+.practice-hint-panel {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fafbfd;
+  animation: fadeIn 180ms ease-out;
+}
+
+.practice-hint-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.practice-hint-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.practice-hint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.practice-hint-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.26rem 0.58rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e5e7ef;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.practice-hint-chip strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.practice-hint-chip.is-tier2 {
+  background: #f8fafc;
 }
 
 .practice-prompt {

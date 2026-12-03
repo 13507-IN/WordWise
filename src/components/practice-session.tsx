@@ -10,6 +10,8 @@ import {
   CircleHelp,
   Clock3,
   Flame,
+  Languages,
+  Lightbulb,
   RefreshCw,
   RotateCcw,
   Sparkles,
@@ -22,6 +24,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AudioSpeakerButton } from "@/components/audio-speaker-button";
+import type { QuestionHints } from "@/lib/question-hints";
 import { resolveLanguageCode, speakText, stopSpeaking } from "@/lib/speech";
 
 export type MasteryStatus = "due" | "new" | "mastered";
@@ -34,6 +37,7 @@ export type PracticeQuestionData = {
   difficulty: number;
   prompt: string;
   context: string;
+  hints?: QuestionHints;
   masteryStatus: MasteryStatus;
   attemptCount: number;
   correctCount: number;
@@ -188,6 +192,7 @@ export function PracticeSession({
   const [index, setIndex] = useState(0);
   const [selectedId, setSelectedId] = useState("");
   const [sessionAnswers, setSessionAnswers] = useState<Record<string, SessionAnswerRecord>>({});
+  const [hintTierByQuestion, setHintTierByQuestion] = useState<Record<string, 0 | 1 | 2 | 3>>({});
   const [sessionFinished, setSessionFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -211,8 +216,17 @@ export function PracticeSession({
   const question = queue[index];
   const currentRecord = question ? sessionAnswers[question.id] : undefined;
   const feedback = currentRecord?.feedback ?? null;
+  const currentHintTier: 0 | 1 | 2 | 3 = question ? (hintTierByQuestion[question.id] ?? 0) : 0;
   const activeSelectedId = currentRecord?.selectedId ?? selectedId;
   const elapsedTick = question && elapsedState.questionId === question.id ? elapsedState.seconds : 0;
+
+  const setHintTierForCurrent = useCallback(
+    (tier: 0 | 1 | 2 | 3) => {
+      if (!question) return;
+      setHintTierByQuestion((prev) => ({ ...prev, [question.id]: tier }));
+    },
+    [question],
+  );
 
   // Live per-question timer (no synchronous setState inside effect)
   useEffect(() => {
@@ -288,6 +302,7 @@ export function PracticeSession({
       setIndex(0);
       setSelectedId("");
       setSessionAnswers({});
+      setHintTierByQuestion({});
       setSessionFinished(false);
       setError("");
       setElapsedState({ questionId: "", seconds: 0 });
@@ -437,12 +452,20 @@ export function PracticeSession({
       if (key === "f") {
         event.preventDefault();
         toggleBookmark(question.id);
+        return;
+      }
+
+      // H: cycle progressive hints (0 -> 1 -> 2 -> 3 -> 0)
+      if (key === "h") {
+        event.preventDefault();
+        const nextTier = ((currentHintTier + 1) % 4) as 0 | 1 | 2 | 3;
+        setHintTierForCurrent(nextTier);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [busy, examCode, feedback, index, moveTo, question, queue.length, selectedId, sessionFinished, submit, toggleBookmark]);
+  }, [busy, currentHintTier, examCode, feedback, index, moveTo, question, queue.length, selectedId, sessionFinished, setHintTierForCurrent, submit, toggleBookmark]);
 
   // Aggregate counts & live session metrics
   const poolStats = useMemo(() => {
@@ -824,6 +847,9 @@ export function PracticeSession({
           {question.context && (
             <div className="question-context-wrapper">
               <div className="question-context">{question.context}</div>
+              {currentHintTier >= 3 && question.hints?.contextTranslation && (
+                <p className="question-context-english">{question.hints.contextTranslation}</p>
+              )}
               <div className="question-context-audio">
                 <AudioSpeakerButton
                   text={question.context}
@@ -838,7 +864,12 @@ export function PracticeSession({
           )}
 
           <div className="practice-prompt-wrapper">
-            <h2 className="practice-prompt">{question.prompt}</h2>
+            <div className="practice-prompt-text-col">
+              <h2 className="practice-prompt">{question.prompt}</h2>
+              {currentHintTier >= 3 && question.hints?.translation && (
+                <p className="practice-prompt-english">{question.hints.translation}</p>
+              )}
+            </div>
             <AudioSpeakerButton
               text={question.prompt}
               lang={examCode}
@@ -848,6 +879,72 @@ export function PracticeSession({
               title="Listen to native pronunciation (Shortcut: L)"
             />
           </div>
+
+          {question.hints && (
+            <div className="practice-hint-zone" aria-label="Study hints and English translation">
+              <div className="practice-hint-buttons">
+                <button
+                  type="button"
+                  className={`practice-hint-btn${currentHintTier >= 1 ? " is-active" : ""}`}
+                  onClick={() => setHintTierForCurrent(currentHintTier === 1 ? 0 : 1)}
+                  aria-pressed={currentHintTier >= 1}
+                >
+                  <Lightbulb size={13} aria-hidden="true" />
+                  <span>Hint 1 · Tough words</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`practice-hint-btn${currentHintTier >= 2 ? " is-active" : ""}`}
+                  onClick={() => setHintTierForCurrent(currentHintTier === 2 ? 1 : 2)}
+                  aria-pressed={currentHintTier >= 2}
+                >
+                  <Lightbulb size={13} aria-hidden="true" />
+                  <span>Hint 2 · More words</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`practice-hint-btn is-translate${currentHintTier >= 3 ? " is-active" : ""}`}
+                  onClick={() => setHintTierForCurrent(currentHintTier >= 3 ? 0 : 3)}
+                  aria-pressed={currentHintTier >= 3}
+                >
+                  <Languages size={13} aria-hidden="true" />
+                  <span>{currentHintTier >= 3 ? "Hide English" : "Full English help"}</span>
+                </button>
+              </div>
+
+              {currentHintTier >= 1 && (question.hints.hint1.length > 0 || (currentHintTier >= 2 && question.hints.hint2.length > 0)) && (
+                <div className="practice-hint-panel" role="region" aria-label="Word hints">
+                  <div className="practice-hint-group">
+                    <span className="practice-hint-group-label">Hint 1 · Key words</span>
+                    <div className="practice-hint-chips">
+                      {question.hints.hint1.map((item, idx) => (
+                        <span className="practice-hint-chip" key={`h1-${idx}`}>
+                          <strong>{item.term}</strong>
+                          <span>— {item.meaning}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {currentHintTier >= 2 && question.hints.hint2.length > 0 && (
+                    <div className="practice-hint-group">
+                      <span className="practice-hint-group-label">Hint 2 · More words &amp; structure</span>
+                      <div className="practice-hint-chips">
+                        {question.hints.hint2.map((item, idx) => (
+                          <span className="practice-hint-chip is-tier2" key={`h2-${idx}`}>
+                            <strong>{item.term}</strong>
+                            <span>— {item.meaning}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="practice-options">
             {question.options.map((option) => {
@@ -964,7 +1061,7 @@ export function PracticeSession({
           </div>
 
           <p className="practice-shortcuts-hint" aria-hidden="true">
-            Shortcuts: Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to choose · <kbd>Enter</kbd> to check &amp; advance · <kbd>L</kbd> to listen · <kbd>F</kbd> to flag
+            Shortcuts: Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to choose · <kbd>Enter</kbd> to check &amp; advance · <kbd>H</kbd> for hints · <kbd>L</kbd> to listen · <kbd>F</kbd> to flag
           </p>
         </section>
       )}

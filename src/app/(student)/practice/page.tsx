@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { PracticeSession, type PracticeMode, type PracticeQuestionData } from "@/components/practice-session";
 import { jsonText } from "@/lib/content";
 import { prisma } from "@/lib/prisma";
+import { resolveQuestionHints } from "@/lib/question-hints";
 
 export const dynamic = "force-dynamic";
 
@@ -107,6 +108,7 @@ export default async function PracticePage({ searchParams }: Props) {
   const enriched: PracticeQuestionData[] = questions.map((question) => {
     const prompt = jsonText(question.prompt);
     const context = jsonText(question.prompt, "context");
+    const hints = resolveQuestionHints(question.slug, question.prompt, prompt, context, question.explanation);
     const stats = historyMap.get(question.id);
     const status: PracticeQuestionData["masteryStatus"] = !stats
       ? "new"
@@ -120,6 +122,7 @@ export default async function PracticePage({ searchParams }: Props) {
       difficulty: question.difficulty,
       prompt,
       context,
+      hints,
       masteryStatus: status,
       attemptCount: stats?.attemptCount ?? 0,
       correctCount: stats?.correctCount ?? 0,
