@@ -38,6 +38,9 @@ export type PracticeQuestionData = {
   prompt: string;
   context: string;
   hints?: QuestionHints;
+  correctOptionId?: string | null;
+  correctOptionLabel?: string | null;
+  explanation?: string;
   masteryStatus: MasteryStatus;
   attemptCount: number;
   correctCount: number;
@@ -325,35 +328,23 @@ export function PracticeSession({
     [queue],
   );
 
-  const submit = useCallback(async () => {
-    if (!question || !selectedId || feedback || busy) return;
-    const started = questionStartedAt.current ?? Date.now();
-    const elapsedSeconds = Math.max(1, Math.floor((Date.now() - started) / 1000));
-    const currentIds = queue.map((q) => q.id);
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/practice/attempt", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          questionId: question.id,
-          selectedOptionId: selectedId,
-          elapsedSeconds,
-        }),
-      });
-      const result = (await response.json()) as Feedback & { error?: string };
-      if (!response.ok) throw new Error(result.error ?? "Your answer could not be saved.");
-
+  const applyAttemptResult = useCallback(
+    (
+      targetQuestion: PracticeQuestionData,
+      chosenId: string,
+      elapsedSeconds: number,
+      result: Feedback,
+      currentIds: string[],
+    ) => {
       // Lock active queue order so the answered question remains stable in view
       setLockedQueueIds((prev) => prev ?? currentIds);
 
       setSessionAnswers((prev) => ({
         ...prev,
-        [question.id]: {
-          questionId: question.id,
-          skill: question.skill,
-          selectedId,
+        [targetQuestion.id]: {
+          questionId: targetQuestion.id,
+          skill: targetQuestion.skill,
+          selectedId: chosenId,
           isCorrect: result.isCorrect,
           elapsedSeconds,
           feedback: result,
@@ -362,9 +353,9 @@ export function PracticeSession({
 
       setQuestionMap((prev) => {
         const next = new Map(prev);
-        const current = next.get(question.id);
+        const current = next.get(targetQuestion.id);
         if (current) {
-          next.set(question.id, {
+          next.set(targetQuestion.id, {
             ...current,
             masteryStatus: result.mastery?.status ?? (result.isCorrect ? "mastered" : "due"),
             attemptCount: result.mastery?.attemptCount ?? current.attemptCount + 1,
@@ -375,12 +366,76 @@ export function PracticeSession({
         }
         return next;
       });
+    },
+    [],
+  );
+
+  const submit = useCallback(async () => {
+    if (!question || !selectedId || feedback || busy) return;
+    const started = questionStartedAt.current ?? Date.now();
+    const elapsedSeconds = Math.max(1, Math.floor((Date.now() - started) / 1000));
+    const currentIds = queue.map((q) => q.id);
+    const chosenId = selectedId;
+    setError("");
+
+    // Fast path: 0ms instant grading using SSR answer metadata + non-blocking background persistence
+    if (question.correctOptionId) {
+      const isCorrect = chosenId === question.correctOptionId;
+      const instantFeedback: Feedback = {
+        isCorrect,
+        explanation: question.explanation ?? "",
+        correctAnswer: {
+          id: question.correctOptionId,
+          label: question.correctOptionLabel ?? "",
+        },
+      };
+
+      applyAttemptResult(question, chosenId, elapsedSeconds, instantFeedback, currentIds);
+
+      // Persist asynchronously in background with keepalive so Next/Enter stays instantaneous
+      void fetch("/api/practice/attempt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          questionId: question.id,
+          selectedOptionId: chosenId,
+          elapsedSeconds,
+        }),
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            const payload = (await response.json().catch(() => ({}))) as { error?: string };
+            setError(payload.error ?? "Answer checked locally, but could not sync to your history.");
+          }
+        })
+        .catch(() => {
+          setError("Answer checked locally, but could not sync to your history.");
+        });
+      return;
+    }
+
+    // Fallback blocking API path if answer key is absent
+    setBusy(true);
+    try {
+      const response = await fetch("/api/practice/attempt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          questionId: question.id,
+          selectedOptionId: chosenId,
+          elapsedSeconds,
+        }),
+      });
+      const result = (await response.json()) as Feedback & { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Your answer could not be saved.");
+      applyAttemptResult(question, chosenId, elapsedSeconds, result, currentIds);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Your answer could not be saved.");
     } finally {
       setBusy(false);
     }
-  }, [busy, feedback, question, queue, selectedId]);
+  }, [applyAttemptResult, busy, feedback, question, queue, selectedId]);
 
   // Keyboard shortcuts for high-speed study on desktop
   useEffect(() => {

@@ -26,23 +26,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose an answer before submitting." }, { status: 400 });
   }
 
-  const profile = await prisma.userProfile.findUnique({
-    where: { userId: session.user.id },
-    select: { targetLevelId: true },
-  });
-  if (!profile?.targetLevelId) {
-    return NextResponse.json({ error: "Finish onboarding before starting practice." }, { status: 409 });
-  }
-
+  // Single combined query verifies user's target exam level + loads options
   const question = await prisma.question.findFirst({
-    where: { id: parsed.data.questionId, examLevelId: profile.targetLevelId },
+    where: {
+      id: parsed.data.questionId,
+      examLevel: { profiles: { some: { userId: session.user.id } } },
+    },
     select: {
       id: true,
       explanation: true,
       options: { select: { id: true, label: true, isCorrect: true }, orderBy: { sortOrder: "asc" } },
     },
   });
+
   if (!question) {
+    const profile = await prisma.userProfile.findUnique({
+      where: { userId: session.user.id },
+      select: { targetLevelId: true },
+    });
+    if (!profile?.targetLevelId) {
+      return NextResponse.json({ error: "Finish onboarding before starting practice." }, { status: 409 });
+    }
     return NextResponse.json({ error: "That question is not available for your target exam." }, { status: 404 });
   }
 
@@ -53,6 +57,7 @@ export async function POST(request: Request) {
 
   const correctOption = question.options.find((option) => option.isCorrect);
   const isCorrect = selected.isCorrect;
+
   await prisma.questionAttempt.create({
     data: {
       userId: session.user.id,
@@ -63,32 +68,9 @@ export async function POST(request: Request) {
     },
   });
 
-  const history = await prisma.questionAttempt.findMany({
-    where: { userId: session.user.id, questionId: question.id, isCorrect: { not: null } },
-    orderBy: { attemptedAt: "desc" },
-    take: 25,
-    select: { isCorrect: true },
-  });
-
-  let streak = 0;
-  for (const item of history) {
-    if (item.isCorrect) {
-      streak += 1;
-    } else {
-      break;
-    }
-  }
-  const correctCount = history.filter((item) => item.isCorrect).length;
-
   return NextResponse.json({
     isCorrect,
     explanation: question.explanation,
     correctAnswer: correctOption ? { id: correctOption.id, label: correctOption.label } : null,
-    mastery: {
-      status: isCorrect ? "mastered" : "due",
-      attemptCount: history.length,
-      correctCount,
-      streak,
-    },
   });
 }

@@ -109,6 +109,7 @@ export default async function PracticePage({ searchParams }: Props) {
     const prompt = jsonText(question.prompt);
     const context = jsonText(question.prompt, "context");
     const hints = resolveQuestionHints(question.slug, question.prompt, prompt, context, question.explanation);
+    const correctOption = question.options.find((option) => option.isCorrect);
     const stats = historyMap.get(question.id);
     const status: PracticeQuestionData["masteryStatus"] = !stats
       ? "new"
@@ -123,6 +124,9 @@ export default async function PracticePage({ searchParams }: Props) {
       prompt,
       context,
       hints,
+      correctOptionId: correctOption?.id ?? null,
+      correctOptionLabel: correctOption?.label ?? null,
+      explanation: question.explanation,
       masteryStatus: status,
       attemptCount: stats?.attemptCount ?? 0,
       correctCount: stats?.correctCount ?? 0,
