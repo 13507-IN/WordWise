@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { DashboardContent, type DashboardData } from "@/components/dashboard-content";
+import { getLeaderboardData } from "@/lib/community";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function DashboardPage() {
     },
   });
 
-  const [attempts, mockAttempts, completedLessons] = await Promise.all([
+  const [attempts, mockAttempts, completedLessons, leaderboard, pendingChallenges] = await Promise.all([
     prisma.questionAttempt.findMany({
       where: { userId, question: { examLevelId } },
       orderBy: { attemptedAt: "desc" },
@@ -58,6 +59,12 @@ export default async function DashboardPage() {
     }),
     prisma.lessonProgress.count({
       where: { userId, lesson: { module: { examLevelId } } },
+    }),
+    getLeaderboardData(userId, { scope: "level", timeframe: "week" }),
+    prisma.studyChallenge.count({
+      where: {
+        OR: [{ opponentId: userId, status: "PENDING" }, { challengerId: userId, status: "ACTIVE" }, { opponentId: userId, status: "ACTIVE" }],
+      },
     }),
   ]);
 
@@ -149,6 +156,14 @@ export default async function DashboardPage() {
       score: attempt.score === null ? null : Math.round(attempt.score),
       date: attempt.submittedAt ? formatDate(attempt.submittedAt) : "Submitted",
     })),
+    community: {
+      rank: leaderboard?.self.rank ?? null,
+      totalParticipants: leaderboard?.self.totalParticipants ?? 1,
+      weeklyPoints: leaderboard?.self.points ?? 0,
+      connectedCount: leaderboard?.self.connectedCount ?? 0,
+      pendingRequests: leaderboard?.self.pendingIncomingCount ?? 0,
+      activeChallenges: pendingChallenges,
+    },
   };
 
   return <DashboardContent data={data} />;

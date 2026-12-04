@@ -415,7 +415,286 @@ async function main() {
     }
   }
 
+  await seedCommunityPeers();
+
   console.info(`Seeded ${exams.length} exams and ${exams.reduce((count, exam) => count + exam.levels.length, 0)} exam levels.`);
+}
+
+type PeerSeed = {
+  email: string;
+  name: string;
+  examCode: string;
+  levelCode: string;
+  proficiency: string;
+  dailyMinutes: number;
+  schedulePreference: string;
+  bio: string;
+  daysUntilExam: number;
+  streakDays: number;
+  attemptsCount: number;
+  correctRate: number;
+  mockScore: number | null;
+};
+
+const peerSeeds: PeerSeed[] = [
+  {
+    email: "kenji.takahashi.peer@linguacamp.example",
+    name: "Kenji Takahashi",
+    examCode: "JLPT",
+    levelCode: "N3",
+    proficiency: "intermediate",
+    dailyMinutes: 45,
+    schedulePreference: "morning",
+    bio: "Targeting JLPT N3 reading speed — 30 min kanji & grammar every morning before work.",
+    daysUntilExam: 42,
+    streakDays: 9,
+    attemptsCount: 16,
+    correctRate: 0.88,
+    mockScore: 86,
+  },
+  {
+    email: "mina.park.peer@linguacamp.example",
+    name: "Mina Park",
+    examCode: "JLPT",
+    levelCode: "N3",
+    proficiency: "elementary",
+    dailyMinutes: 60,
+    schedulePreference: "evening",
+    bio: "Building a daily JLPT N3 habit. Always up for a 7-day study sprint!",
+    daysUntilExam: 55,
+    streakDays: 6,
+    attemptsCount: 12,
+    correctRate: 0.75,
+    mockScore: 74,
+  },
+  {
+    email: "arjun.mehta.peer@linguacamp.example",
+    name: "Arjun Mehta",
+    examCode: "JLPT",
+    levelCode: "N5",
+    proficiency: "beginner",
+    dailyMinutes: 30,
+    schedulePreference: "evening",
+    bio: "Starting from scratch for JLPT N5. Focusing on core vocabulary and particle drills.",
+    daysUntilExam: 68,
+    streakDays: 5,
+    attemptsCount: 10,
+    correctRate: 0.8,
+    mockScore: 80,
+  },
+  {
+    email: "haruka.sato.peer@linguacamp.example",
+    name: "Haruka Sato",
+    examCode: "JLPT",
+    levelCode: "N4",
+    proficiency: "elementary",
+    dailyMinutes: 40,
+    schedulePreference: "morning",
+    bio: "Bridging N5 to N4 grammar patterns and listening comprehension.",
+    daysUntilExam: 38,
+    streakDays: 7,
+    attemptsCount: 14,
+    correctRate: 0.79,
+    mockScore: 78,
+  },
+  {
+    email: "sofia.morales.peer@linguacamp.example",
+    name: "Sofia Morales",
+    examCode: "DELE",
+    levelCode: "B2",
+    proficiency: "intermediate",
+    dailyMinutes: 50,
+    schedulePreference: "afternoon",
+    bio: "Prepping for DELE B2 — polishing subjunctive triggers and formal reading.",
+    daysUntilExam: 48,
+    streakDays: 8,
+    attemptsCount: 14,
+    correctRate: 0.86,
+    mockScore: 84,
+  },
+  {
+    email: "lucas.bernard.peer@linguacamp.example",
+    name: "Lucas Bernard",
+    examCode: "DELE",
+    levelCode: "B1",
+    proficiency: "elementary",
+    dailyMinutes: 35,
+    schedulePreference: "flexible",
+    bio: "Steady 35 min/day DELE B1 routine. Looking for accountability partners.",
+    daysUntilExam: 60,
+    streakDays: 4,
+    attemptsCount: 9,
+    correctRate: 0.78,
+    mockScore: null,
+  },
+  {
+    email: "claire.dubois.peer@linguacamp.example",
+    name: "Claire Dubois",
+    examCode: "DALF",
+    levelCode: "C1",
+    proficiency: "advanced",
+    dailyMinutes: 60,
+    schedulePreference: "morning",
+    bio: "Working on DALF C1 synthesis structure and academic connectors.",
+    daysUntilExam: 44,
+    streakDays: 10,
+    attemptsCount: 15,
+    correctRate: 0.9,
+    mockScore: 88,
+  },
+  {
+    email: "daniel.chen.peer@linguacamp.example",
+    name: "Daniel Chen",
+    examCode: "JLPT",
+    levelCode: "N2",
+    proficiency: "intermediate",
+    dailyMinutes: 60,
+    schedulePreference: "evening",
+    bio: "Pushing through JLPT N2 reading passages and business expressions.",
+    daysUntilExam: 50,
+    streakDays: 5,
+    attemptsCount: 11,
+    correctRate: 0.73,
+    mockScore: 72,
+  },
+];
+
+async function seedCommunityPeers() {
+  const now = new Date();
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  for (const peer of peerSeeds) {
+    const level = await prisma.examLevel.findFirst({
+      where: { code: peer.levelCode, exam: { code: peer.examCode } },
+      include: {
+        exam: true,
+        questions: { include: { options: { orderBy: { sortOrder: "asc" } } } },
+        modules: { include: { lessons: { where: { published: true } } } },
+        mockExams: { take: 1 },
+      },
+    });
+    if (!level) continue;
+
+    const examDate = new Date(todayUtc.getTime() + peer.daysUntilExam * 86_400_000);
+    const user = await prisma.user.upsert({
+      where: { email: peer.email },
+      update: { name: peer.name },
+      create: {
+        email: peer.email,
+        name: peer.name,
+        role: "STUDENT",
+      },
+    });
+
+    await prisma.userProfile.upsert({
+      where: { userId: user.id },
+      update: {
+        preferredLanguage: level.exam.language,
+        targetLevelId: level.id,
+        currentProficiency: peer.proficiency,
+        examDate,
+        dailyStudyMinutes: peer.dailyMinutes,
+        preferredDays: [1, 2, 3, 4, 5, 6],
+        schedulePreference: peer.schedulePreference,
+        bio: peer.bio,
+        leaderboardVisible: true,
+        onboardingComplete: true,
+      },
+      create: {
+        userId: user.id,
+        preferredLanguage: level.exam.language,
+        targetLevelId: level.id,
+        currentProficiency: peer.proficiency,
+        examDate,
+        dailyStudyMinutes: peer.dailyMinutes,
+        preferredDays: [1, 2, 3, 4, 5, 6],
+        schedulePreference: peer.schedulePreference,
+        bio: peer.bio,
+        leaderboardVisible: true,
+        onboardingComplete: true,
+      },
+    });
+
+    const existingAttempts = await prisma.questionAttempt.count({ where: { userId: user.id } });
+    if (existingAttempts === 0 && level.questions.length > 0) {
+      for (let i = 0; i < peer.attemptsCount; i += 1) {
+        const question = level.questions[i % level.questions.length];
+        const correctOpt = question.options.find((opt) => opt.isCorrect) ?? question.options[0];
+        const wrongOpt = question.options.find((opt) => !opt.isCorrect) ?? correctOpt;
+        const shouldBeCorrect = i / peer.attemptsCount < peer.correctRate;
+        const chosen = shouldBeCorrect ? correctOpt : wrongOpt;
+        const attemptedAt = new Date(now.getTime() - (i % Math.max(1, peer.streakDays)) * 86_400_000 - (i % 5) * 3_600_000);
+
+        if (chosen) {
+          await prisma.questionAttempt.create({
+            data: {
+              userId: user.id,
+              questionId: question.id,
+              selectedOptionId: chosen.id,
+              isCorrect: chosen.isCorrect,
+              elapsedSeconds: 20 + (i % 25),
+              attemptedAt,
+            },
+          });
+        }
+      }
+    }
+
+    const existingPlans = await prisma.studyPlan.count({ where: { userId: user.id } });
+    if (existingPlans === 0) {
+      const lessons = level.modules.flatMap((m) => m.lessons);
+      const tasksData = Array.from({ length: peer.streakDays }, (_, idx) => {
+        const date = new Date(todayUtc.getTime() - idx * 86_400_000);
+        const lesson = lessons[idx % Math.max(1, lessons.length)];
+        return {
+          date,
+          lessonId: lesson?.id,
+          title: lesson?.title ?? `${level.name} daily drill`,
+          description: "Daily accountability session",
+          skill: SkillType.VOCABULARY,
+          estimatedMinutes: peer.dailyMinutes,
+          status: "COMPLETED" as const,
+          sortOrder: idx,
+          completedAt: new Date(date.getTime() + 9 * 3_600_000),
+        };
+      });
+
+      await prisma.studyPlan.create({
+        data: {
+          userId: user.id,
+          examLevelId: level.id,
+          startsAt: new Date(todayUtc.getTime() - peer.streakDays * 86_400_000),
+          examDate,
+          dailyMinutes: peer.dailyMinutes,
+          status: "ACTIVE",
+          generationInputs: { seededPeer: true },
+          tasks: { create: tasksData },
+        },
+      });
+
+      if (lessons[0]) {
+        await prisma.lessonProgress.upsert({
+          where: { userId_lessonId: { userId: user.id, lessonId: lessons[0].id } },
+          update: {},
+          create: { userId: user.id, lessonId: lessons[0].id, completedAt: new Date(now.getTime() - 2 * 86_400_000) },
+        });
+      }
+    }
+
+    const existingMocks = await prisma.mockAttempt.count({ where: { userId: user.id } });
+    if (existingMocks === 0 && peer.mockScore !== null && level.mockExams[0]) {
+      await prisma.mockAttempt.create({
+        data: {
+          userId: user.id,
+          mockExamId: level.mockExams[0].id,
+          status: "SUBMITTED",
+          startedAt: new Date(now.getTime() - 3 * 86_400_000),
+          submittedAt: new Date(now.getTime() - 3 * 86_400_000 + 8 * 60_000),
+          score: peer.mockScore,
+        },
+      });
+    }
+  }
 }
 
 main()

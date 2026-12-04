@@ -61,6 +61,19 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ChallengeStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  DECLINED
+}
+
 model User {
   id                  String              @id @default(cuid())
   name                String?
@@ -87,6 +100,12 @@ model User {
   instructedCohorts   Cohort[]            @relation("CohortInstructor")
   payments            Payment[]
   subscriptions       Subscription[]
+  sentConnections     StudyConnection[]   @relation("ConnectionRequester")
+  receivedConnections StudyConnection[]   @relation("ConnectionAddressee")
+  sentCheers          StudyCheer[]        @relation("CheerSender")
+  receivedCheers      StudyCheer[]        @relation("CheerRecipient")
+  createdChallenges   StudyChallenge[]    @relation("ChallengeChallenger")
+  receivedChallenges  StudyChallenge[]    @relation("ChallengeOpponent")
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 
@@ -105,6 +124,8 @@ model UserProfile {
   dailyStudyMinutes  Int?
   preferredDays      Json?
   schedulePreference String?
+  bio                String?
+  leaderboardVisible Boolean   @default(true)
   onboardingComplete Boolean   @default(false)
   timezone           String    @default("UTC")
   createdAt          DateTime  @default(now())
@@ -147,6 +168,7 @@ model ExamLevel {
   writingSubmissions WritingSubmission[]
   speakingSubmissions SpeakingSubmission[]
   cohorts            Cohort[]
+  studyChallenges    StudyChallenge[]
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
@@ -622,4 +644,55 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId, expiresAt])
+}
+
+model StudyConnection {
+  id          String           @id @default(cuid())
+  requesterId String
+  requester   User             @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("ConnectionAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      ConnectionStatus @default(PENDING)
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+  @@index([requesterId, status])
+}
+
+model StudyCheer {
+  id          String   @id @default(cuid())
+  fromUserId  String
+  fromUser    User     @relation("CheerSender", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId    String
+  toUser      User     @relation("CheerRecipient", fields: [toUserId], references: [id], onDelete: Cascade)
+  message     String
+  badge       String   @default("encourage")
+  createdAt   DateTime @default(now())
+
+  @@index([toUserId, createdAt])
+  @@index([fromUserId, createdAt])
+}
+
+model StudyChallenge {
+  id           String          @id @default(cuid())
+  challengerId String
+  challenger   User            @relation("ChallengeChallenger", fields: [challengerId], references: [id], onDelete: Cascade)
+  opponentId   String
+  opponent     User            @relation("ChallengeOpponent", fields: [opponentId], references: [id], onDelete: Cascade)
+  examLevelId  String?
+  examLevel    ExamLevel?      @relation(fields: [examLevelId], references: [id], onDelete: SetNull)
+  title        String
+  targetPoints Int             @default(200)
+  durationDays Int             @default(7)
+  status       ChallengeStatus @default(PENDING)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([challengerId, status])
+  @@index([opponentId, status])
 }

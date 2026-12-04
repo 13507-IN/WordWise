@@ -10,6 +10,8 @@ import {
   Menu,
   Settings2,
   ShieldCheck,
+  Trophy,
+  Users,
   X,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -26,6 +28,11 @@ const navigation = [
   { href: "/library", label: "Content library", icon: LibraryBig },
 ] as const;
 
+const communityNavigation = [
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { href: "/community", label: "Study partners", icon: Users },
+] as const;
+
 function Navigation({ close, role }: { close?: () => void; role?: string }) {
   const pathname = usePathname();
   return (
@@ -33,6 +40,16 @@ function Navigation({ close, role }: { close?: () => void; role?: string }) {
       <p className="nav-label">Your preparation</p>
       {navigation.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+        return (
+          <Link className={`app-nav-link${active ? " active" : ""}`} href={href} key={href} onClick={close}>
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+      <p className="nav-label">Community</p>
+      {communityNavigation.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link className={`app-nav-link${active ? " active" : ""}`} href={href} key={href} onClick={close}>
             <Icon aria-hidden="true" />
@@ -66,7 +83,8 @@ export function AppShell({ name, email, role, children }: {
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const currentPage = navigation.find(({ href }) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`)));
+  const allNavItems = [...navigation, ...communityNavigation];
+  const currentPage = allNavItems.find(({ href }) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`)));
 
   return (
     <div className="app-frame">

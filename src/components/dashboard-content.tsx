@@ -24,6 +24,14 @@ export type DashboardData = {
   nextTasks: { id: string; title: string; description: string; skill: string; estimatedMinutes: number; date: string; completed: boolean }[];
   weakTopics: { skill: string; correct: number; total: number }[];
   recentMocks: { id: string; title: string; score: number | null; date: string }[];
+  community: {
+    rank: number | null;
+    totalParticipants: number;
+    weeklyPoints: number;
+    connectedCount: number;
+    pendingRequests: number;
+    activeChallenges: number;
+  };
 };
 
 const skillLabels: Record<string, string> = {
@@ -189,6 +197,38 @@ export function DashboardContent({ data }: { data: DashboardData }) {
             ) : (
               <p className="empty-state">Complete a few practice questions to identify topics for revision.</p>
             )}
+          </section>
+
+          <section className="panel" aria-labelledby="community-rail-title">
+            <div className="panel-head">
+              <h2 id="community-rail-title">Study circle &amp; rank</h2>
+              <Link className="text-link" href="/leaderboard">Board <ArrowRight size={15} /></Link>
+            </div>
+            <div className="dashboard-community-stats">
+              <div>
+                <span className="small-copy">{data.examCode} {data.levelCode} rank</span>
+                <strong className="num">
+                  {data.community.rank ? `#${data.community.rank} / ${data.community.totalParticipants}` : "—"}
+                </strong>
+              </div>
+              <div>
+                <span className="small-copy">Weekly points</span>
+                <strong className="num">{data.community.weeklyPoints} pts</strong>
+              </div>
+              <div>
+                <span className="small-copy">Study partners</span>
+                <strong className="num">{data.community.connectedCount}</strong>
+              </div>
+            </div>
+            <div className="dashboard-community-links">
+              <Link className="mini-action-btn mini-action-primary" href="/community">
+                Find study partners
+                {data.community.pendingRequests > 0 ? ` (${data.community.pendingRequests} new)` : ""}
+              </Link>
+              <Link className="mini-action-btn" href="/leaderboard">
+                Leaderboard
+              </Link>
+            </div>
           </section>
 
           <section className="panel" aria-labelledby="bootcamp-title">
