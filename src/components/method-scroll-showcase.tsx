@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { CalendarClock, CheckCircle2, Compass, TrendingUp } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 type StepInfo = {
   num: string;
@@ -67,9 +67,71 @@ function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function buildRevealWords(text: string) {
+  const rawWords = text.split(" ");
+  const totalChars = Math.max(text.length, 1);
+  const result: { word: string; chars: { ch: string; index: number }[]; totalChars: number }[] = [];
+  let cursor = 0;
+
+  for (const word of rawWords) {
+    const chars: { ch: string; index: number }[] = [];
+    for (const ch of Array.from(word)) {
+      chars.push({ ch, index: cursor });
+      cursor += 1;
+    }
+    cursor += 1;
+    result.push({ word, chars, totalChars });
+  }
+
+  return result;
+}
+
+function LetterReveal({
+  text,
+  reveal,
+  startOffset,
+  spanWeight,
+}: {
+  text: string;
+  reveal: number;
+  startOffset: number;
+  spanWeight: number;
+}) {
+  const words = useMemo(() => buildRevealWords(text), [text]);
+
+  if (reveal >= 0.995) {
+    return <>{text}</>;
+  }
+
+  return (
+    <>
+      {words.map((w, wIdx) => (
+        <span key={wIdx}>
+          <span className="how-word">
+            {w.chars.map((c) => {
+              const threshold = startOffset + (c.index / Math.max(w.totalChars - 1, 1)) * spanWeight;
+              const charAlpha = clamp01((reveal - threshold) / 0.12);
+              return (
+                <span
+                  key={c.index}
+                  className="how-char"
+                  style={{ opacity: charAlpha }}
+                >
+                  {c.ch}
+                </span>
+              );
+            })}
+          </span>
+          {wIdx < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function MethodScrollShowcase() {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0.14);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -90,14 +152,15 @@ export function MethodScrollShowcase() {
       const viewportH = window.innerHeight;
       const scrollableDistance = rect.height - viewportH;
 
-      // On compact layouts where track isn't taller than viewport, map section entry smoothly
+      // On mobile / compact viewports where sticky track is auto-height
       if (scrollableDistance <= 40) {
-        const entered = clamp01((viewportH * 0.88 - rect.top) / Math.max(rect.height * 0.72, 1));
-        setScrollProgress(Math.max(0.18, entered));
+        const entered = clamp01((viewportH * 0.85 - rect.top) / Math.max(rect.height * 0.72, 1));
+        setScrollProgress(Math.max(0.25, entered));
         return;
       }
 
-      const raw = (-rect.top + viewportH * 0.14) / (scrollableDistance + viewportH * 0.14);
+      // Start progress gently as heading enters viewport, complete before leaving bottom
+      const raw = (-rect.top + viewportH * 0.16) / (scrollableDistance + viewportH * 0.16);
       setScrollProgress(clamp01(raw));
     };
 
@@ -107,7 +170,6 @@ export function MethodScrollShowcase() {
       }
     };
 
-    // Schedule initial measurement asynchronously to avoid synchronous effect cascading render
     rafId = window.requestAnimationFrame(computeScrollProgress);
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
@@ -126,33 +188,44 @@ export function MethodScrollShowcase() {
     if (!track) return;
     const isMobile = window.innerWidth <= 900;
     if (isMobile) {
-      const targetProgress = stepIndex === 0 ? 0.25 : stepIndex === 1 ? 0.58 : 0.96;
+      const targetProgress = stepIndex === 0 ? 0.25 : stepIndex === 1 ? 0.6 : 1;
       setScrollProgress(targetProgress);
       return;
     }
     const rect = track.getBoundingClientRect();
     const absoluteTop = window.scrollY + rect.top;
     const scrollableDistance = Math.max(0, rect.height - window.innerHeight);
-    const targetFraction = stepIndex === 0 ? 0.18 : stepIndex === 1 ? 0.54 : 0.92;
+    const targetFraction = stepIndex === 0 ? 0.24 : stepIndex === 1 ? 0.6 : 0.96;
     const targetY = absoluteTop + scrollableDistance * targetFraction - window.innerHeight * 0.04;
     window.scrollTo({ top: targetY, behavior: "smooth" });
   }, []);
 
-  const headingVisible = reducedMotion || progress >= 0.02;
-  const step1Visible = reducedMotion || progress >= 0.10;
-  const line1Fill = reducedMotion ? 1 : clamp01((progress - 0.22) / 0.26);
-  const step2Visible = reducedMotion || progress >= 0.46;
-  const line2Fill = reducedMotion ? 1 : clamp01((progress - 0.56) / 0.26);
-  const step3Visible = reducedMotion || progress >= 0.80;
+  // Choreography timeline:
+  // 0.00 - 0.07 : Heading comes in first
+  // 0.07 - 0.24 : Step 01 reveals letter-by-letter (+ Node 1 & Image 1)
+  // 0.24 - 0.44 : Dotted Line 1 draws dot-by-dot while Image slides 1 -> 2
+  // 0.44 - 0.60 : Step 02 reveals letter-by-letter (+ Node 2) — invisible prior to 0.44!
+  // 0.60 - 0.80 : Dotted Line 2 draws dot-by-dot while Image slides 2 -> 3
+  // 0.80 - 0.96 : Step 03 reveals letter-by-letter (+ Node 3) — invisible prior to 0.80!
+  const headingVisible = reducedMotion || progress >= 0.01;
+  const step1Reveal = reducedMotion ? 1 : clamp01((progress - 0.07) / 0.17);
+  const line1Fill = reducedMotion ? 1 : clamp01((progress - 0.24) / 0.20);
+  const step2Reveal = reducedMotion ? 1 : clamp01((progress - 0.44) / 0.16);
+  const line2Fill = reducedMotion ? 1 : clamp01((progress - 0.60) / 0.20);
+  const step3Reveal = reducedMotion ? 1 : clamp01((progress - 0.80) / 0.16);
 
-  const activeStep = step3Visible && progress >= 0.78 ? 2 : step2Visible && progress >= 0.44 ? 1 : 0;
+  const step1Reached = reducedMotion || step1Reveal > 0.02;
+  const step2Reached = reducedMotion || step2Reveal > 0.02;
+  const step3Reached = reducedMotion || step3Reveal > 0.02;
+
+  const activeStep = step3Reached ? 2 : step2Reached ? 1 : 0;
 
   // Slide index (0..2 continuous interpolation for smooth horizontal sliding on right-hand stage)
   const continuousSlide = reducedMotion
     ? 2
-    : clamp01((progress - 0.22) / 0.26) + clamp01((progress - 0.56) / 0.26);
+    : line1Fill + line2Fill;
 
-  // SVG path progress coordinates for traveling glow orb along the dotted line
+  // Traveling glow orb stays strictly at the active front edge of the drawn dotted path
   const lineTotalFraction = (line1Fill + line2Fill) / 2;
   const orbX = 20 + lineTotalFraction * 1160;
   const orbY = 28 + Math.sin(lineTotalFraction * Math.PI * 2) * -8;
@@ -170,13 +243,13 @@ export function MethodScrollShowcase() {
                 Fluentio turns the date on your calendar into focused work you can complete each day.
               </p>
 
-              {/* Step Pill Controls */}
+              {/* Step Pill Controls — upcoming steps remain completely invisible until unlocked */}
               <div className="how-step-switcher" role="tablist" aria-label="Preparation stages">
                 {STEPS.map((step, idx) => {
                   const isReached =
-                    (idx === 0 && step1Visible) ||
-                    (idx === 1 && step2Visible) ||
-                    (idx === 2 && step3Visible);
+                    (idx === 0 && step1Reached) ||
+                    (idx === 1 && step2Reached) ||
+                    (idx === 2 && step3Reached);
                   const isCurrent = activeStep === idx;
                   return (
                     <button
@@ -184,8 +257,9 @@ export function MethodScrollShowcase() {
                       type="button"
                       role="tab"
                       aria-selected={isCurrent}
-                      className={`how-switcher-pill${isCurrent ? " is-current" : ""}${isReached ? " is-reached" : ""}`}
-                      onClick={() => jumpToStep(idx)}
+                      tabIndex={isReached ? 0 : -1}
+                      className={`how-switcher-pill${isCurrent ? " is-current" : ""}${isReached ? " is-reached" : " is-hidden"}`}
+                      onClick={() => isReached && jumpToStep(idx)}
                     >
                       <span className="how-switcher-num">{step.num}</span>
                       <span>{step.title}</span>
@@ -195,19 +269,22 @@ export function MethodScrollShowcase() {
               </div>
 
               <p className="how-scroll-cue" aria-hidden="true">
-                {progress < 0.85 ? "Scroll down to trace the path ↓" : "Full roadmap unlocked ✓"}
+                {!step3Reached ? "Scroll down to reveal each step ↓" : "Full preparation path revealed ✓"}
               </p>
             </div>
 
             {/* Right-Hand Blank Space Visual Carousel Driven by Scroll */}
-            <div className="how-visual-stage" aria-live="polite">
+            <div
+              className={`how-visual-stage${step1Reached ? " is-revealed" : ""}`}
+              aria-live="polite"
+            >
               <div className="how-visual-viewport">
                 {STEPS.map((step, idx) => {
                   const delta = idx - continuousSlide;
                   const translatePercent = delta * 108;
                   const scale = Math.max(0.9, 1 - Math.abs(delta) * 0.08);
-                  const opacity = Math.max(0, 1 - Math.abs(delta) * 1.15);
-                  const isActive = Math.abs(delta) < 0.5;
+                  const opacity = step1Reached ? Math.max(0, 1 - Math.abs(delta) * 1.15) : 0;
+                  const isActive = step1Reached && Math.abs(delta) < 0.5;
                   const Icon = idx === 0 ? Compass : idx === 1 ? CalendarClock : TrendingUp;
 
                   return (
@@ -244,22 +321,28 @@ export function MethodScrollShowcase() {
                 })}
               </div>
 
-              {/* Slide Progress Dots */}
+              {/* Slide Progress Dots — only unlocked steps show cleanly */}
               <div className="how-visual-dots" aria-hidden="true">
-                {STEPS.map((step, idx) => (
-                  <button
-                    key={step.num}
-                    type="button"
-                    tabIndex={-1}
-                    className={`how-visual-dot${activeStep === idx ? " is-active" : ""}`}
-                    onClick={() => jumpToStep(idx)}
-                  />
-                ))}
+                {STEPS.map((step, idx) => {
+                  const isReached =
+                    (idx === 0 && step1Reached) ||
+                    (idx === 1 && step2Reached) ||
+                    (idx === 2 && step3Reached);
+                  return (
+                    <button
+                      key={step.num}
+                      type="button"
+                      tabIndex={-1}
+                      className={`how-visual-dot${activeStep === idx ? " is-active" : ""}${isReached ? " is-reached" : ""}`}
+                      onClick={() => isReached && jumpToStep(idx)}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* Middle Interactive Scroll-Drawn Dotted Timeline */}
+          {/* Middle Interactive Scroll-Drawn Dotted Timeline (zero pre-drawn lines or hidden nodes ahead) */}
           <div className="method-timeline-wrap how-scroll-timeline" aria-hidden="true">
             <svg className="method-timeline-svg" viewBox="0 0 1200 56" fill="none" preserveAspectRatio="none">
               <defs>
@@ -278,14 +361,6 @@ export function MethodScrollShowcase() {
                   <rect x="600" y="0" width={line2Fill * 585} height="56" />
                 </clipPath>
               </defs>
-
-              {/* Base subtle dotted guide across full track */}
-              <path
-                d="M20 28 C 240 28, 360 12, 600 28 C 840 44, 960 28, 1180 28"
-                stroke="rgba(255, 255, 255, 0.16)"
-                strokeWidth="1.5"
-                strokeDasharray="4 9"
-              />
 
               {/* Scroll-drawn Dotted Line Segment 1 (01 -> 02) */}
               <path
@@ -309,75 +384,67 @@ export function MethodScrollShowcase() {
                 style={{ opacity: line2Fill > 0.01 ? 1 : 0 }}
               />
 
-              {/* Traveling Glow Orb along the dotted path */}
-              {step1Visible && (
+              {/* Traveling Glow Orb at the tip of the drawn dotted path */}
+              {step1Reached && (
                 <g transform={`translate(${orbX.toFixed(1)}, ${orbY.toFixed(1)})`}>
-                  <circle r="9" fill="rgba(53, 198, 216, 0.25)" />
+                  <circle r="9" fill="rgba(53, 198, 216, 0.28)" />
                   <circle r="3.5" fill="#ffffff" />
                 </g>
               )}
 
-              {/* Node 1 */}
-              <g className={`method-node${step1Visible ? " is-active" : ""}`}>
-                <circle
-                  cx="20"
-                  cy="28"
-                  r={step1Visible ? 11 : 7}
-                  stroke={step1Visible ? "rgba(53, 198, 216, 0.65)" : "rgba(255,255,255,0.2)"}
-                  strokeWidth="1.2"
-                />
-                <circle cx="20" cy="28" r="4.5" fill={step1Visible ? "#35c6d8" : "rgba(255,255,255,0.28)"} />
+              {/* Node 1 (invisible until Step 01 starts) */}
+              <g className="method-node" style={{ opacity: step1Reached ? 1 : 0, transition: "opacity 240ms ease" }}>
+                <circle cx="20" cy="28" r="11" stroke="rgba(53, 198, 216, 0.65)" strokeWidth="1.2" />
+                <circle cx="20" cy="28" r="4.5" fill="#35c6d8" />
               </g>
 
-              {/* Node 2 */}
-              <g className={`method-node${step2Visible ? " is-active" : ""}`}>
-                <circle
-                  cx="600"
-                  cy="28"
-                  r={step2Visible ? 11 : 7}
-                  stroke={step2Visible ? "rgba(255, 255, 255, 0.65)" : "rgba(255,255,255,0.2)"}
-                  strokeWidth="1.2"
-                />
-                <circle cx="600" cy="28" r="4.5" fill={step2Visible ? "#ffffff" : "rgba(255,255,255,0.28)"} />
+              {/* Node 2 (completely invisible until Dotted Line 1 reaches it) */}
+              <g className="method-node" style={{ opacity: step2Reached ? 1 : 0, transition: "opacity 240ms ease" }}>
+                <circle cx="600" cy="28" r="11" stroke="rgba(255, 255, 255, 0.65)" strokeWidth="1.2" />
+                <circle cx="600" cy="28" r="4.5" fill="#ffffff" />
               </g>
 
-              {/* Node 3 */}
-              <g className={`method-node${step3Visible ? " is-active" : ""}`}>
-                <circle
-                  cx="1180"
-                  cy="28"
-                  r={step3Visible ? 11 : 7}
-                  stroke={step3Visible ? "rgba(168, 148, 255, 0.7)" : "rgba(255,255,255,0.2)"}
-                  strokeWidth="1.2"
-                />
-                <circle cx="1180" cy="28" r="4.5" fill={step3Visible ? "#a894ff" : "rgba(255,255,255,0.28)"} />
+              {/* Node 3 (completely invisible until Dotted Line 2 reaches it) */}
+              <g className="method-node" style={{ opacity: step3Reached ? 1 : 0, transition: "opacity 240ms ease" }}>
+                <circle cx="1180" cy="28" r="11" stroke="rgba(168, 148, 255, 0.75)" strokeWidth="1.2" />
+                <circle cx="1180" cy="28" r="4.5" fill="#a894ff" />
               </g>
             </svg>
           </div>
 
-          {/* Bottom 3 Step Cards (Sequentially Revealed as You Scroll) */}
+          {/* Bottom 3 Step Cards — Upcoming cards stay 100% invisible, then reveal letter-by-letter */}
           <div className="how-grid how-scroll-grid">
             {STEPS.map((step, idx) => {
-              const visible =
-                (idx === 0 && step1Visible) ||
-                (idx === 1 && step2Visible) ||
-                (idx === 2 && step3Visible);
+              const reveal = idx === 0 ? step1Reveal : idx === 1 ? step2Reveal : step3Reveal;
+              const isReached = reveal > 0.02;
               const isCurrent = activeStep === idx;
 
               return (
                 <article
                   key={step.num}
-                  onClick={() => jumpToStep(idx)}
-                  className={`how-item how-scroll-card${visible ? " is-visible" : ""}${isCurrent ? " is-current" : ""}`}
+                  onClick={() => isReached && jumpToStep(idx)}
+                  aria-hidden={!isReached}
+                  className={`how-item how-scroll-card${isReached ? " is-visible" : " is-hidden"}${isCurrent ? " is-current" : ""}`}
                 >
                   <div className="how-card-top">
                     <span className="how-step-num" aria-hidden="true">{step.num}</span>
-                    <span className="how-step-state">
-                      {isCurrent ? "Active" : visible ? "Unlocked" : "Upcoming"}
-                    </span>
                   </div>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                  <h3>
+                    <LetterReveal
+                      text={step.title}
+                      reveal={reveal}
+                      startOffset={0}
+                      spanWeight={0.34}
+                    />
+                  </h3>
+                  <p>
+                    <LetterReveal
+                      text={step.description}
+                      reveal={reveal}
+                      startOffset={0.24}
+                      spanWeight={0.62}
+                    />
+                  </p>
 
                   {/* Mobile inline image + vertical dotted connector */}
                   <div className="how-mobile-visual">
