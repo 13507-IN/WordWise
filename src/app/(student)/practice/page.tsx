@@ -127,6 +127,8 @@ export default async function PracticePage({ searchParams }: Props) {
       correctOptionId: correctOption?.id ?? null,
       correctOptionLabel: correctOption?.label ?? null,
       explanation: question.explanation,
+      sourceLabel: question.sourceLabel,
+      isOfficial: question.isOfficial,
       masteryStatus: status,
       attemptCount: stats?.attemptCount ?? 0,
       correctCount: stats?.correctCount ?? 0,
@@ -199,6 +201,7 @@ export default async function PracticePage({ searchParams }: Props) {
         examCode={profile.targetLevel.exam.code}
         examName={profile.targetLevel.exam.name}
         levelCode={profile.targetLevel.code}
+        officialSourceUrl={profile.targetLevel.officialSourceUrl}
         initialMode={initialMode}
         storageScope={`${userId}:${profile.targetLevel.id}`}
       />

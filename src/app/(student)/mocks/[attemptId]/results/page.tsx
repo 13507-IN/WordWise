@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Check, ExternalLink, ShieldCheck, X } from "lucide-react";
 import { auth } from "@/auth";
 import { jsonText } from "@/lib/content";
 import { prisma } from "@/lib/prisma";
@@ -79,6 +79,35 @@ export default async function MockResultsPage({ params }: Props) {
                 <p className="review-answer is-correct">Correct answer: {correctOption.label}. {jsonText(correctOption.content)}</p>
               )}
               <p className="review-explanation">{question.explanation}</p>
+              <div className={`mock-review-source${question.isOfficial ? " is-official" : " is-authored"}`}>
+                <span className="practice-source-badge">
+                  {question.isOfficial ? (
+                    <>
+                      <ShieldCheck size={12} aria-hidden="true" />
+                      <span>Syllabus-Calibrated</span>
+                    </>
+                  ) : (
+                    <>
+                      <BadgeCheck size={12} aria-hidden="true" />
+                      <span>Fluentio Authored</span>
+                    </>
+                  )}
+                </span>
+                <span className="practice-source-text">
+                  Source: {question.sourceLabel}
+                </span>
+                {attempt.mockExam.examLevel.officialSourceUrl && (
+                  <a
+                    href={attempt.mockExam.examLevel.officialSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="practice-source-link"
+                  >
+                    <span>Verify syllabus</span>
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </article>
           );
         })}

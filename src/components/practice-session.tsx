@@ -3,17 +3,20 @@
 import {
   ArrowRight,
   Award,
+  BadgeCheck,
   Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
   Clock3,
+  ExternalLink,
   Flame,
   Languages,
   Lightbulb,
   RefreshCw,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
   Target,
   Volume2,
@@ -41,6 +44,8 @@ export type PracticeQuestionData = {
   correctOptionId?: string | null;
   correctOptionLabel?: string | null;
   explanation?: string;
+  sourceLabel?: string;
+  isOfficial?: boolean;
   masteryStatus: MasteryStatus;
   attemptCount: number;
   correctCount: number;
@@ -132,6 +137,7 @@ export function PracticeSession({
   examCode,
   examName,
   levelCode,
+  officialSourceUrl,
   initialMode = "smart",
   storageScope = "default",
 }: {
@@ -140,6 +146,7 @@ export function PracticeSession({
   examCode?: string;
   examName?: string;
   levelCode?: string;
+  officialSourceUrl?: string;
   initialMode?: PracticeMode;
   storageScope?: string;
 }) {
@@ -1112,6 +1119,53 @@ export function PracticeSession({
               >
                 <RotateCcw aria-hidden="true" size={16} /> View session summary
               </button>
+            )}
+          </div>
+
+          {/* Question Provenance & Source Strip */}
+          <div className={`practice-source-strip${question.isOfficial ? " is-official" : " is-authored"}`}>
+            <div className="practice-source-info">
+              <span className="practice-source-badge">
+                {question.isOfficial ? (
+                  <>
+                    <ShieldCheck size={13} aria-hidden="true" />
+                    <span>Syllabus-Calibrated</span>
+                  </>
+                ) : (
+                  <>
+                    <BadgeCheck size={13} aria-hidden="true" />
+                    <span>Fluentio Authored</span>
+                  </>
+                )}
+              </span>
+              <span className="practice-source-text">
+                <strong>Source:</strong>{" "}
+                {question.sourceLabel ||
+                  (question.isOfficial ? "Official syllabus specification" : "Original Fluentio practice")}
+                {" · "}
+                {question.isOfficial
+                  ? `Aligned with ${
+                      examCode === "JLPT"
+                        ? "JEES / Japan Foundation (JLPT)"
+                        : examCode === "DELE"
+                          ? "Instituto Cervantes (DELE)"
+                          : examCode === "DALF"
+                            ? "France Éducation international (DALF)"
+                            : `${examCode ?? "Official"} guidelines`
+                    }`
+                  : `Created in-house by Fluentio for ${examCode ?? "exam"} ${levelCode ?? ""} prep`}
+              </span>
+            </div>
+            {officialSourceUrl && (
+              <a
+                href={officialSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="practice-source-link"
+              >
+                <span>Verify syllabus</span>
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
             )}
           </div>
 
