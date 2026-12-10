@@ -6,11 +6,12 @@ import {
   Flame,
   Headphones,
   Heart,
-  RotateCw,
   Sparkles,
   Volume2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+type CardTheme = "mint" | "amber" | "lavender" | "rose" | "sky";
 
 type LexiconEntry = {
   id: string;
@@ -22,7 +23,7 @@ type LexiconEntry = {
   reading: string;
   gloss: string;
   note: string;
-  accent: "teal" | "amber" | "indigo";
+  theme: CardTheme;
 };
 
 const LEXICON_ENTRIES: LexiconEntry[] = [
@@ -36,7 +37,7 @@ const LEXICON_ENTRIES: LexiconEntry[] = [
     reading: "sa-ku-ra",
     gloss: "cherry blossom",
     note: "Essential everyday & seasonal noun",
-    accent: "teal",
+    theme: "mint",
   },
   {
     id: "dele-contodo",
@@ -48,7 +49,7 @@ const LEXICON_ENTRIES: LexiconEntry[] = [
     reading: "kon TO-do",
     gloss: "nevertheless",
     note: "High-frequency discourse connector",
-    accent: "amber",
+    theme: "amber",
   },
   {
     id: "dalf-lumiere",
@@ -60,7 +61,7 @@ const LEXICON_ENTRIES: LexiconEntry[] = [
     reading: "né-an-moins",
     gloss: "however, even so",
     note: "Formal essay & synthesis register",
-    accent: "indigo",
+    theme: "lavender",
   },
   {
     id: "jlpt-kaihatsu",
@@ -72,7 +73,7 @@ const LEXICON_ENTRIES: LexiconEntry[] = [
     reading: "kai-ha-tsu",
     gloss: "development",
     note: "Frequent reading passage kanji",
-    accent: "teal",
+    theme: "rose",
   },
   {
     id: "dele-desear",
@@ -84,11 +85,12 @@ const LEXICON_ENTRIES: LexiconEntry[] = [
     reading: "o-ha-LÁ",
     gloss: "hopefully / I wish",
     note: "Triggers present or imperfect subjunctive",
-    accent: "amber",
+    theme: "sky",
   },
 ];
 
-const CYCLE_MS = 4200;
+const CYCLE_MS = 3300;
+const FLIP_OUT_MS = 580;
 
 export function HeroMotionStage() {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -97,10 +99,35 @@ export function HeroMotionStage() {
   const rafRef = useRef<number | null>(null);
   const pausedRef = useRef(false);
   const reducedMotionRef = useRef(false);
+  const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragStartXRef = useRef<number | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [exitingIndex, setExitingIndex] = useState<number | null>(null);
+  const [swipeDir, setSwipeDir] = useState<"left" | "right">("right");
+  const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const advanceCard = useCallback(
+    (direction: "left" | "right" = "right") => {
+      if (exitingIndex !== null) return;
+      const total = LEXICON_ENTRIES.length;
+      const current = activeIndex;
+      setSwipeDir(direction);
+      setExitingIndex(current);
+      setActiveIndex((current + 1) % total);
+
+      if (swipeTimerRef.current) {
+        globalThis.clearTimeout(swipeTimerRef.current);
+      }
+      swipeTimerRef.current = globalThis.setTimeout(() => {
+        setExitingIndex(null);
+        swipeTimerRef.current = null;
+      }, FLIP_OUT_MS);
+    },
+    [activeIndex, exitingIndex]
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -118,20 +145,28 @@ export function HeroMotionStage() {
 
     mediaQuery.addEventListener("change", handlePreferenceChange);
 
-    const timer = window.setInterval(() => {
-      if (!pausedRef.current && !reducedMotionRef.current) {
-        setActiveIndex((prev) => (prev + 1) % LEXICON_ENTRIES.length);
+    return () => {
+      mediaQuery.removeEventListener("change", handlePreferenceChange);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+      if (swipeTimerRef.current) {
+        globalThis.clearTimeout(swipeTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = globalThis.setInterval(() => {
+      if (!pausedRef.current && !reducedMotionRef.current && dragStartXRef.current === null) {
+        advanceCard("right");
       }
     }, CYCLE_MS);
 
     return () => {
-      mediaQuery.removeEventListener("change", handlePreferenceChange);
-      window.clearInterval(timer);
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
+      globalThis.clearInterval(timer);
     };
-  }, []);
+  }, [advanceCard]);
 
   const scheduleParallaxTick = () => {
     if (rafRef.current !== null || reducedMotionRef.current) return;
@@ -172,6 +207,11 @@ export function HeroMotionStage() {
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current !== null) {
+      const delta = event.clientX - dragStartXRef.current;
+      setDragOffsetX(Math.max(-130, Math.min(130, delta)));
+    }
+
     if (reducedMotionRef.current || event.pointerType !== "mouse") return;
     const el = stageRef.current;
     if (!el) return;
@@ -193,14 +233,29 @@ export function HeroMotionStage() {
   const handlePointerLeave = () => {
     pausedRef.current = false;
     setIsPaused(false);
+    dragStartXRef.current = null;
+    setDragOffsetX(0);
     targetRef.current = { x: 0, y: 0 };
     scheduleParallaxTick();
   };
 
-  const currentEntry = LEXICON_ENTRIES[activeIndex];
+  const handleCardPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    dragStartXRef.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
 
-  const handleNextCard = () => {
-    setActiveIndex((prev) => (prev + 1) % LEXICON_ENTRIES.length);
+  const handleCardPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null) return;
+    const delta = event.clientX - dragStartXRef.current;
+    dragStartXRef.current = null;
+    setDragOffsetX(0);
+
+    if (Math.abs(delta) > 36) {
+      advanceCard(delta < 0 ? "left" : "right");
+    } else if (!(event.target as HTMLElement).closest("button")) {
+      advanceCard("right");
+    }
   };
 
   const handleSpeakTerm = (entry: LexiconEntry) => {
@@ -226,6 +281,9 @@ export function HeroMotionStage() {
       setIsSpeaking(false);
     }
   };
+
+  const currentEntry = LEXICON_ENTRIES[activeIndex];
+  const total = LEXICON_ENTRIES.length;
 
   return (
     <figure className="hero-artwork">
@@ -337,82 +395,96 @@ export function HeroMotionStage() {
           </div>
         </div>
 
-        {/* Centerpiece: Tactile Interactive Study Card Stack */}
+        {/* Centerpiece: Auto-flipping Colored Swipe Card Stack */}
         <div className="hero-collage-float">
-          <div className="hero-deck-back hero-deck-back-1" aria-hidden="true" />
-          <div className="hero-deck-back hero-deck-back-2" aria-hidden="true" />
+          <div className="hero-card-deck" aria-live="polite" aria-atomic="true">
+            {LEXICON_ENTRIES.map((entry, idx) => {
+              const offset = (idx - activeIndex + total) % total;
+              const isFront = offset === 0;
+              const isExiting = idx === exitingIndex;
 
-          <div
-            className={`hero-study-card accent-${currentEntry.accent}`}
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <div className="hero-study-card-top">
-              <div className="hero-study-badges">
-                <span className="hero-lexicon-tag">{currentEntry.exam}</span>
-                <span className="hero-study-lang">{currentEntry.flagLabel}</span>
-              </div>
+              let positionClass = "stack-back";
+              if (isExiting) {
+                positionClass =
+                  swipeDir === "left" ? "stack-exiting-left" : "stack-exiting-right";
+              } else if (offset === 0) {
+                positionClass = "stack-front";
+              } else if (offset === 1) {
+                positionClass = "stack-next-1";
+              } else if (offset === 2) {
+                positionClass = "stack-next-2";
+              } else if (offset === 3) {
+                positionClass = "stack-next-3";
+              }
 
-              <button
-                type="button"
-                className={`hero-sound-chip${isSpeaking ? " is-speaking" : ""}`}
-                onClick={() => handleSpeakTerm(currentEntry)}
-                aria-label={`Listen to ${currentEntry.term}`}
-              >
-                <Volume2 size={14} aria-hidden="true" />
-                <span>{isSpeaking ? "Playing..." : "Listen"}</span>
-              </button>
-            </div>
+              const dragStyle =
+                isFront && dragOffsetX !== 0
+                  ? {
+                      transform: `translate3d(${dragOffsetX}px, ${-Math.abs(dragOffsetX) * 0.08}px, 0) rotate(${dragOffsetX * 0.06}deg)`,
+                      transition: "none",
+                    }
+                  : undefined;
 
-            <div className="hero-study-card-main" key={currentEntry.id}>
-              <div className="hero-study-term-row">
-                <strong className="hero-study-term">{currentEntry.term}</strong>
-                <span className="hero-study-reading">{currentEntry.reading}</span>
-              </div>
-              <p className="hero-study-gloss">
-                <CheckCircle2 size={15} className="hero-study-check" aria-hidden="true" />
-                <span>{currentEntry.gloss}</span>
-              </p>
-              <p className="hero-study-note">{currentEntry.note}</p>
-            </div>
-
-            <div className="hero-study-card-foot">
-              <div className="hero-study-xp">
-                <Heart size={13} className="hero-study-heart" aria-hidden="true" />
-                <span>+15 XP · Active recall</span>
-              </div>
-
-              <div className="hero-study-controls">
-                <div className="hero-study-dots" role="tablist" aria-label="Sample study cards">
-                  {LEXICON_ENTRIES.map((entry, idx) => (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={idx === activeIndex}
-                      aria-label={`Show ${entry.exam} card: ${entry.term}`}
-                      className={`hero-study-dot${idx === activeIndex ? " is-active" : ""}`}
-                      onClick={() => setActiveIndex(idx)}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="hero-study-next"
-                  onClick={handleNextCard}
-                  aria-label="Next vocabulary card"
-                  title="Next card"
+              return (
+                <div
+                  key={entry.id}
+                  className={`hero-swipe-card theme-${entry.theme} ${positionClass}`}
+                  style={dragStyle}
+                  aria-hidden={!isFront}
+                  onPointerDown={isFront ? handleCardPointerDown : undefined}
+                  onPointerUp={isFront ? handleCardPointerUp : undefined}
                 >
-                  <RotateCw size={13} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+                  <div className="hero-study-card-top">
+                    <div className="hero-study-badges">
+                      <span className={`hero-lexicon-tag theme-${entry.theme}`}>{entry.exam}</span>
+                      <span className="hero-study-lang">{entry.flagLabel}</span>
+                    </div>
 
-            <span
-              key={`bar-${activeIndex}`}
-              className={`hero-lexicon-progress${isPaused ? " is-paused" : ""}`}
-              aria-hidden="true"
-            />
+                    <button
+                      type="button"
+                      className={`hero-sound-chip${isFront && isSpeaking ? " is-speaking" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSpeakTerm(entry);
+                      }}
+                      tabIndex={isFront ? 0 : -1}
+                      aria-label={`Listen to ${entry.term}`}
+                    >
+                      <Volume2 size={14} aria-hidden="true" />
+                      <span>{isFront && isSpeaking ? "Playing..." : "Listen"}</span>
+                    </button>
+                  </div>
+
+                  <div className="hero-study-card-main">
+                    <div className="hero-study-term-row">
+                      <strong className="hero-study-term">{entry.term}</strong>
+                      <span className="hero-study-reading">{entry.reading}</span>
+                    </div>
+                    <p className="hero-study-gloss">
+                      <CheckCircle2 size={15} className="hero-study-check" aria-hidden="true" />
+                      <span>{entry.gloss}</span>
+                    </p>
+                    <p className="hero-study-note">{entry.note}</p>
+                  </div>
+
+                  <div className="hero-study-card-foot">
+                    <div className="hero-study-xp">
+                      <Heart size={13} className="hero-study-heart" aria-hidden="true" />
+                      <span>+15 XP · Active recall</span>
+                    </div>
+                    <span className="hero-swipe-hint">Auto-flipping deck</span>
+                  </div>
+
+                  {isFront && (
+                    <span
+                      key={`bar-${activeIndex}`}
+                      className={`hero-lexicon-progress${isPaused ? " is-paused" : ""}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -444,7 +516,7 @@ export function HeroMotionStage() {
       <figcaption className="hero-artwork-caption">
         <span>JLPT · DELE · DALF</span>
         <span aria-hidden="true" className="hero-caption-rule" />
-        <span>Interactive flashcards, audio &amp; hints</span>
+        <span>Swipeable colored deck · Audio &amp; hints</span>
       </figcaption>
     </figure>
   );

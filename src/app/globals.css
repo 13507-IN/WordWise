@@ -369,65 +369,111 @@ button {
   will-change: transform;
 }
 
-.hero-deck-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 22px;
-  pointer-events: none;
-  transition: transform 280ms ease;
+.hero-card-deck {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 232px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
 }
 
-.hero-deck-back-1 {
-  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
-  border: 1px solid rgba(13, 148, 136, 0.18);
-  transform: rotate(-3.4deg) translate(-8px, 9px);
-  box-shadow: 0 10px 24px rgba(14, 56, 53, 0.05);
-}
-
-.hero-deck-back-2 {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-  border: 1px solid rgba(245, 158, 11, 0.22);
-  transform: rotate(2.8deg) translate(9px, 7px);
-  box-shadow: 0 8px 20px rgba(180, 83, 9, 0.05);
-}
-
-.hero-collage-stage:hover .hero-deck-back-1 {
-  transform: rotate(-4.5deg) translate(-12px, 11px);
-}
-
-.hero-collage-stage:hover .hero-deck-back-2 {
-  transform: rotate(3.8deg) translate(12px, 9px);
-}
-
-.hero-study-card {
+.hero-swipe-card {
+  grid-area: 1 / 1;
   position: relative;
   overflow: hidden;
-  padding: 1.35rem 1.4rem 1.25rem;
+  padding: 1.38rem 1.45rem 1.28rem;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(13, 148, 136, 0.22);
+  border: 1.5px solid rgba(13, 148, 136, 0.24);
   box-shadow:
-    0 22px 48px rgba(14, 56, 53, 0.11),
-    0 4px 12px rgba(13, 148, 136, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  animation: heroCardBob 6.8s ease-in-out infinite;
-  transition: box-shadow 260ms ease, border-color 260ms ease;
+    0 20px 44px rgba(14, 56, 53, 0.1),
+    0 4px 12px rgba(13, 148, 136, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    box-shadow 260ms ease;
+  backface-visibility: hidden;
+  user-select: none;
+  touch-action: pan-y;
 }
 
-.hero-study-card.accent-amber {
-  border-color: rgba(245, 158, 11, 0.3);
+/* Distinct pastel card colors in the stack */
+.hero-swipe-card.theme-mint {
+  background: linear-gradient(155deg, #ffffff 0%, #edfcf9 55%, #d9f9f3 100%);
+  border-color: #99e8dc;
 }
 
-.hero-study-card.accent-indigo {
-  border-color: rgba(99, 102, 241, 0.26);
+.hero-swipe-card.theme-amber {
+  background: linear-gradient(155deg, #ffffff 0%, #fffbeb 55%, #fef0c7 100%);
+  border-color: #fcd378;
 }
 
-.hero-collage-stage:hover .hero-study-card {
-  box-shadow:
-    0 28px 58px rgba(14, 56, 53, 0.14),
-    0 8px 18px rgba(13, 148, 136, 0.1);
+.hero-swipe-card.theme-lavender {
+  background: linear-gradient(155deg, #ffffff 0%, #f3f5ff 55%, #e3e7fe 100%);
+  border-color: #bfc8fc;
+}
+
+.hero-swipe-card.theme-rose {
+  background: linear-gradient(155deg, #ffffff 0%, #fff4f6 55%, #ffe0e6 100%);
+  border-color: #fdb8c5;
+}
+
+.hero-swipe-card.theme-sky {
+  background: linear-gradient(155deg, #ffffff 0%, #f0fbff 55%, #d6f5fe 100%);
+  border-color: #99e5fa;
+}
+
+/* Deck depth states */
+.hero-swipe-card.stack-front {
+  z-index: 5;
+  opacity: 1;
+  cursor: grab;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+.hero-swipe-card.stack-front:active {
+  cursor: grabbing;
+}
+
+.hero-swipe-card.stack-next-1 {
+  z-index: 4;
+  opacity: 0.98;
+  pointer-events: none;
+  transform: translate3d(12px, 11px, -24px) rotate(3deg) scale(0.965);
+}
+
+.hero-swipe-card.stack-next-2 {
+  z-index: 3;
+  opacity: 0.94;
+  pointer-events: none;
+  transform: translate3d(-11px, 19px, -48px) rotate(-3.2deg) scale(0.93);
+}
+
+.hero-swipe-card.stack-next-3 {
+  z-index: 2;
+  opacity: 0.88;
+  pointer-events: none;
+  transform: translate3d(7px, 26px, -72px) rotate(1.8deg) scale(0.895);
+}
+
+.hero-swipe-card.stack-back {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 30px, -96px) scale(0.86);
+}
+
+.hero-swipe-card.stack-exiting-right {
+  z-index: 6;
+  pointer-events: none;
+  animation: heroCardFlipSwipeRight 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-swipe-card.stack-exiting-left {
+  z-index: 6;
+  pointer-events: none;
+  animation: heroCardFlipSwipeLeft 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .hero-study-card-top {
@@ -455,6 +501,30 @@ button {
   letter-spacing: 0.04em;
 }
 
+.hero-lexicon-tag.theme-amber {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.hero-lexicon-tag.theme-lavender {
+  background: #e0e7ff;
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+
+.hero-lexicon-tag.theme-rose {
+  background: #ffe4e6;
+  border-color: #fecdd3;
+  color: #9f1239;
+}
+
+.hero-lexicon-tag.theme-sky {
+  background: #cffafe;
+  border-color: #a5f3fc;
+  color: #155e75;
+}
+
 .hero-study-lang {
   color: var(--muted);
   font-size: 0.76rem;
@@ -467,8 +537,8 @@ button {
   gap: 0.35rem;
   padding: 0.32rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid #bfeae5;
-  background: #f0fdfa;
+  border: 1px solid rgba(13, 148, 136, 0.25);
+  background: rgba(255, 255, 255, 0.86);
   color: #0f766e;
   font-size: 0.74rem;
   font-weight: 700;
@@ -486,10 +556,6 @@ button {
   background: #0d9488;
   border-color: #0d9488;
   color: #ffffff;
-}
-
-.hero-study-card-main {
-  animation: heroTokenSwap 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-study-term-row {
@@ -511,7 +577,8 @@ button {
 .hero-study-reading {
   padding: 0.14rem 0.5rem;
   border-radius: 7px;
-  background: #f5f5f4;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(14, 56, 53, 0.08);
   color: var(--muted);
   font-size: 0.76rem;
   font-weight: 600;
@@ -546,7 +613,7 @@ button {
   gap: 0.75rem;
   margin-top: 1.05rem;
   padding-top: 0.8rem;
-  border-top: 1px dashed rgba(14, 56, 53, 0.12);
+  border-top: 1px dashed rgba(14, 56, 53, 0.14);
 }
 
 .hero-study-xp {
@@ -563,51 +630,11 @@ button {
   fill: #ffe4e6;
 }
 
-.hero-study-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.hero-study-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.hero-study-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #d6e0df;
-  cursor: pointer;
-  transition: width 180ms ease, background-color 180ms ease;
-}
-
-.hero-study-dot.is-active {
-  width: 18px;
-  background: #0d9488;
-}
-
-.hero-study-next {
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #fbfbfa;
-  color: var(--indigo);
-  cursor: pointer;
-  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
-}
-
-.hero-study-next:hover {
-  background: #eef7f6;
-  border-color: #0d9488;
-  transform: rotate(35deg);
+.hero-swipe-hint {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.82;
 }
 
 .hero-lexicon-progress {
@@ -618,7 +645,36 @@ button {
   height: 3px;
   transform-origin: left center;
   background: linear-gradient(90deg, #0d9488, #14b8a6, #f59e0b);
-  animation: heroProgressSweep 4200ms linear forwards;
+  animation: heroProgressSweep 3300ms linear forwards;
+}
+
+/* Scroll-linked 360 Hero Flip -> Programs Entrance */
+.hero-band[data-hero-flip-source] {
+  perspective: 1600px;
+}
+
+.hero-band[data-hero-flip-source] .hero {
+  transform:
+    perspective(1600px)
+    rotateY(calc(var(--hero-flip, 0) * 360deg))
+    scale(calc(1 - var(--hero-flip, 0) * 0.1));
+  opacity: calc(1 - var(--hero-flip, 0) * 0.85);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.programs[data-hero-flip-target] {
+  perspective: 1600px;
+}
+
+.programs[data-hero-flip-target] .site-shell {
+  transform:
+    perspective(1600px)
+    rotateY(calc((1 - var(--next-flip, 1)) * -84deg))
+    scale(calc(0.92 + var(--next-flip, 1) * 0.08));
+  opacity: calc(0.18 + var(--next-flip, 1) * 0.82);
+  transform-origin: center center;
+  will-change: transform, opacity;
 }
 
 .hero-lexicon-progress.is-paused {
@@ -848,12 +904,33 @@ button {
   }
 }
 
-@keyframes heroCardBob {
-  0%, 100% {
-    transform: translateY(0px);
+@keyframes heroCardFlipSwipeRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg) scale(1);
   }
-  50% {
-    transform: translateY(-5px);
+  48% {
+    opacity: 0.92;
+    transform: translate3d(88px, -16px, 24px) rotate(11deg) rotateY(-88deg) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(145px, -8px, -40px) rotate(16deg) rotateY(-170deg) scale(0.86);
+  }
+}
+
+@keyframes heroCardFlipSwipeLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg) scale(1);
+  }
+  48% {
+    opacity: 0.92;
+    transform: translate3d(-88px, -16px, 24px) rotate(-11deg) rotateY(88deg) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-145px, -8px, -40px) rotate(-16deg) rotateY(170deg) scale(0.86);
   }
 }
 
@@ -958,7 +1035,7 @@ button {
   .hero-accent-word,
   .hero-artwork,
   .hero-bottom,
-  .hero-study-card,
+  .hero-swipe-card,
   .hero-sticker,
   .hero-scroll-mouse,
   .hero-collage-stage::before,
@@ -966,7 +1043,6 @@ button {
   .hero-orbit-inner ellipse,
   .hero-beacon-dot,
   .hero-glyph,
-  .hero-study-card-main,
   .hero-sticker-text,
   .hero-lexicon-progress,
   .hero-cadence-bars i,
@@ -983,8 +1059,11 @@ button {
   .hero-motion-svg,
   .hero-glyph-layer,
   .hero-sticker,
-  .hero-cadence-pill {
+  .hero-cadence-pill,
+  .hero-band[data-hero-flip-source] .hero,
+  .programs[data-hero-flip-target] .site-shell {
     transform: none !important;
+    opacity: 1 !important;
   }
 }
 

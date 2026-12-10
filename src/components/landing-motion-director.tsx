@@ -46,15 +46,37 @@ export function LandingMotionDirector() {
       }
     });
 
-    // Scroll-linked top progress hairline (GPU transform only)
+    // Scroll-linked top progress hairline + hero 360 flip transition (GPU transform only)
     let scrollRaf: number | null = null;
+    const heroSource = root.querySelector<HTMLElement>("[data-hero-flip-source]");
+    const nextTarget = root.querySelector<HTMLElement>("[data-hero-flip-target]");
+
     const updateScrollProgress = () => {
       scrollRaf = null;
       const bar = barRef.current;
-      if (!bar) return;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-      bar.style.setProperty("--scroll-p", progress.toFixed(4));
+      if (bar) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        bar.style.setProperty("--scroll-p", progress.toFixed(4));
+      }
+
+      if (heroSource) {
+        const heroRect = heroSource.getBoundingClientRect();
+        const scrolledPast = Math.max(0, -heroRect.top);
+        const heroRange = Math.max(260, heroRect.height * 0.85);
+        const heroFlip = Math.min(1, scrolledPast / heroRange);
+        heroSource.style.setProperty("--hero-flip", heroFlip.toFixed(4));
+      }
+
+      if (nextTarget) {
+        const nextRect = nextTarget.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const startY = vh * 0.98;
+        const endY = vh * 0.34;
+        const raw = (startY - nextRect.top) / Math.max(120, startY - endY);
+        const nextFlip = Math.min(1, Math.max(0, raw));
+        nextTarget.style.setProperty("--next-flip", nextFlip.toFixed(4));
+      }
     };
 
     const onScroll = () => {

@@ -82,7 +82,7 @@ export function LandingContent({
       <SiteHeader />
       <main>
         {/* Figma Hero Section */}
-        <section className="hero-band">
+        <section className="hero-band" data-hero-flip-source>
           <div className="hero site-shell">
             <div className="hero-eyebrow" data-motion="fade-up">
               <span className="hero-eyebrow-dot" aria-hidden="true" />
@@ -173,7 +173,7 @@ export function LandingContent({
         </section>
 
         {/* Figma Programs Section ("One goal. Your language.") */}
-        <section className="programs section" id="programs">
+        <section className="programs section" id="programs" data-hero-flip-target>
           <div className="site-shell">
             <div className="section-heading-row" data-motion="fade-up">
               <div>
