@@ -1,13 +1,22 @@
 import {
   ArrowDownRight,
   ArrowRight,
+  Award,
+  BookHeart,
   BookOpenCheck,
   CheckCircle2,
   ChartNoAxesColumnIncreasing,
+  ChevronsDown,
   ClipboardCheck,
+  Compass,
+  Flame,
+  GraduationCap,
+  Headphones,
   Languages,
   Sparkles,
   Star,
+  Target,
+  Timer,
 } from "lucide-react";
 import Link from "next/link";
 import { HeroMotionStage } from "@/components/hero-motion-stage";
@@ -38,6 +47,15 @@ const EXAM_BADGES: Record<string, string> = {
   JLPT: "5 Levels (N5 – N1)",
   DELE: "6 Levels (A1 – C2)",
   DALF: "2 Advanced Levels (C1 – C2)",
+};
+
+const EXAM_VISUALS: Record<
+  string,
+  { glyph: string; tone: "teal" | "amber" | "indigo"; tag: string }
+> = {
+  JLPT: { glyph: "あ", tone: "teal", tag: "Japanese" },
+  DELE: { glyph: "ñ", tone: "amber", tag: "Spanish" },
+  DALF: { glyph: "é", tone: "indigo", tag: "French" },
 };
 
 const EXAM_DESCRIPTIONS: Record<string, string> = {
@@ -99,13 +117,56 @@ export function LandingContent({
               <p className="hero-copy">
                 Exam-focused preparation for JLPT, DELE and DALF, paced around your target level, exam date and daily study time.
               </p>
-              <div className="hero-actions">
+                <div className="hero-actions">
                 <Link className="button" href="/register">
                   Start learning today <ArrowRight aria-hidden="true" size={17} />
                 </Link>
                 <Link className="button button-secondary" href="#programs">
                   Explore our exams <ArrowDownRight aria-hidden="true" size={17} />
                 </Link>
+              </div>
+            </div>
+
+            {/* Inviting Scroll-Down Explorer Strip */}
+            <div className="hero-scroll-dock" data-motion="fade-up" data-delay="180">
+              <a className="hero-scroll-cue" href="#programs">
+                <span className="hero-scroll-mouse" aria-hidden="true">
+                  <ChevronsDown size={15} />
+                </span>
+                <span>Scroll to explore</span>
+              </a>
+
+              <div className="hero-peek-chips" aria-label="Jump to platform highlights">
+                <a className="hero-peek-chip" href="#programs">
+                  <span className="hero-peek-icon tone-teal" aria-hidden="true">
+                    <GraduationCap size={14} />
+                  </span>
+                  <span>3 Official Exams</span>
+                </a>
+                <a className="hero-peek-chip" href="#features">
+                  <span className="hero-peek-icon tone-amber" aria-hidden="true">
+                    <Sparkles size={14} />
+                  </span>
+                  <span>AI Role-Play Tutor</span>
+                </a>
+                <a className="hero-peek-chip" href="#method">
+                  <span className="hero-peek-icon tone-indigo" aria-hidden="true">
+                    <Target size={14} />
+                  </span>
+                  <span>Backward Study Plan</span>
+                </a>
+                <a className="hero-peek-chip" href="#practice">
+                  <span className="hero-peek-icon tone-rose" aria-hidden="true">
+                    <Headphones size={14} />
+                  </span>
+                  <span>Soft Voice Hints</span>
+                </a>
+                <a className="hero-peek-chip" href="#mock-exams">
+                  <span className="hero-peek-icon tone-cyan" aria-hidden="true">
+                    <Timer size={14} />
+                  </span>
+                  <span>Timed Mock Sets</span>
+                </a>
               </div>
             </div>
           </div>
@@ -128,7 +189,13 @@ export function LandingContent({
             </div>
 
             <div className="program-cards-grid">
-              {exams.map((exam, index) => (
+              {exams.map((exam, index) => {
+                const visual = EXAM_VISUALS[exam.code] ?? {
+                  glyph: exam.code.slice(0, 1),
+                  tone: "teal",
+                  tag: exam.language,
+                };
+                return (
                 <article
                   className="program-card"
                   key={exam.code}
@@ -136,9 +203,15 @@ export function LandingContent({
                   data-delay={String(index * 90)}
                 >
                   <div>
-                    <span className="program-card-badge">
-                      {EXAM_BADGES[exam.code] ?? `${exam.levels.length} Levels`}
-                    </span>
+                    <div className="program-card-head">
+                      <span className={`program-card-glyph tone-${visual.tone}`} aria-hidden="true">
+                        {visual.glyph}
+                      </span>
+                      <span className="program-card-badge">
+                        <Flame size={13} aria-hidden="true" />
+                        <span>{EXAM_BADGES[exam.code] ?? `${exam.levels.length} Levels`}</span>
+                      </span>
+                    </div>
                     <h3 className="program-card-title">
                       {exam.language} ({exam.code})
                     </h3>
@@ -168,7 +241,8 @@ export function LandingContent({
                     </Link>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -191,7 +265,12 @@ export function LandingContent({
 
             <div className="pillars-grid">
               <article className="pillar-card" data-motion="fade-up" data-delay="60">
-                <span className="pillar-stat">13</span>
+                <div className="pillar-top">
+                  <span className="pillar-stat">13</span>
+                  <span className="pillar-cute-icon tone-teal" aria-hidden="true">
+                    <Compass size={20} />
+                  </span>
+                </div>
                 <h3 className="pillar-title">Certification Levels</h3>
                 <p className="pillar-desc">
                   Complete coverage from foundational JLPT N5 and DELE A1 up to native-level DALF C2 mastery.
@@ -199,7 +278,12 @@ export function LandingContent({
               </article>
 
               <article className="pillar-card" data-motion="fade-up" data-delay="160">
-                <span className="pillar-stat">100%</span>
+                <div className="pillar-top">
+                  <span className="pillar-stat">100%</span>
+                  <span className="pillar-cute-icon tone-amber" aria-hidden="true">
+                    <BookHeart size={20} />
+                  </span>
+                </div>
                 <h3 className="pillar-title">Original Prep Questions</h3>
                 <p className="pillar-desc">
                   Curated, syllabus-calibrated questions with comprehensive pedagogical rationales for every single answer choice.
@@ -207,7 +291,12 @@ export function LandingContent({
               </article>
 
               <article className="pillar-card" data-motion="fade-up" data-delay="260">
-                <span className="pillar-stat">360°</span>
+                <div className="pillar-top">
+                  <span className="pillar-stat">360°</span>
+                  <span className="pillar-cute-icon tone-indigo" aria-hidden="true">
+                    <Award size={20} />
+                  </span>
+                </div>
                 <h3 className="pillar-title">Honest Readiness Tracking</h3>
                 <p className="pillar-desc">
                   Continuous diagnostics that tell you precisely when your target pass percentile is secured, with no inflated metrics.

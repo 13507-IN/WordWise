@@ -1,23 +1,94 @@
 "use client";
 
-import Image from "next/image";
+import {
+  Award,
+  CheckCircle2,
+  Flame,
+  Headphones,
+  Heart,
+  RotateCw,
+  Sparkles,
+  Volume2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 type LexiconEntry = {
+  id: string;
   exam: string;
+  flagLabel: string;
+  langCode: string;
+  greeting: string;
   term: string;
+  reading: string;
   gloss: string;
+  note: string;
+  accent: "teal" | "amber" | "indigo";
 };
 
 const LEXICON_ENTRIES: LexiconEntry[] = [
-  { exam: "JLPT N3", term: "開発", gloss: "development" },
-  { exam: "DELE B2", term: "con todo", gloss: "nevertheless" },
-  { exam: "DALF C1", term: "néanmoins", gloss: "however" },
-  { exam: "JLPT N2", term: "抽選", gloss: "lottery draw" },
-  { exam: "DELE C1", term: "por … que", gloss: "no matter how" },
+  {
+    id: "jlpt-sakura",
+    exam: "JLPT N5",
+    flagLabel: "Japanese",
+    langCode: "ja-JP",
+    greeting: "こんにちは！",
+    term: "桜・さくら",
+    reading: "sa-ku-ra",
+    gloss: "cherry blossom",
+    note: "Essential everyday & seasonal noun",
+    accent: "teal",
+  },
+  {
+    id: "dele-contodo",
+    exam: "DELE B2",
+    flagLabel: "Spanish",
+    langCode: "es-ES",
+    greeting: "¡Hola!",
+    term: "con todo",
+    reading: "kon TO-do",
+    gloss: "nevertheless",
+    note: "High-frequency discourse connector",
+    accent: "amber",
+  },
+  {
+    id: "dalf-lumiere",
+    exam: "DALF C1",
+    flagLabel: "French",
+    langCode: "fr-FR",
+    greeting: "Bonjour !",
+    term: "néanmoins",
+    reading: "né-an-moins",
+    gloss: "however, even so",
+    note: "Formal essay & synthesis register",
+    accent: "indigo",
+  },
+  {
+    id: "jlpt-kaihatsu",
+    exam: "JLPT N3",
+    flagLabel: "Japanese",
+    langCode: "ja-JP",
+    greeting: "がんばろう！",
+    term: "開発・かいはつ",
+    reading: "kai-ha-tsu",
+    gloss: "development",
+    note: "Frequent reading passage kanji",
+    accent: "teal",
+  },
+  {
+    id: "dele-desear",
+    exam: "DELE B1",
+    flagLabel: "Spanish",
+    langCode: "es-ES",
+    greeting: "¡Vamos!",
+    term: "ojalá",
+    reading: "o-ha-LÁ",
+    gloss: "hopefully / I wish",
+    note: "Triggers present or imperfect subjunctive",
+    accent: "amber",
+  },
 ];
 
-const CYCLE_MS = 3800;
+const CYCLE_MS = 4200;
 
 export function HeroMotionStage() {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -29,6 +100,7 @@ export function HeroMotionStage() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -127,6 +199,34 @@ export function HeroMotionStage() {
 
   const currentEntry = LEXICON_ENTRIES[activeIndex];
 
+  const handleNextCard = () => {
+    setActiveIndex((prev) => (prev + 1) % LEXICON_ENTRIES.length);
+  };
+
+  const handleSpeakTerm = (entry: LexiconEntry) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setIsSpeaking(true);
+      globalThis.setTimeout(() => setIsSpeaking(false), 900);
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+      const spokenText = entry.term.split("・")[0];
+      const utterance = new SpeechSynthesisUtterance(spokenText);
+      utterance.lang = entry.langCode;
+      utterance.rate = 0.88;
+      utterance.pitch = 0.96;
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      setIsSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setIsSpeaking(false);
+    }
+  };
+
   return (
     <figure className="hero-artwork">
       <div
@@ -136,124 +236,215 @@ export function HeroMotionStage() {
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
       >
-        {/* Precision SVG orbital rings & exam-timer ticks */}
+        {/* Precision SVG orbital rings & cute pastel sparkle accents */}
         <svg
           className="hero-motion-svg"
-          viewBox="0 0 600 280"
+          viewBox="0 0 600 340"
           fill="none"
           aria-hidden="true"
         >
           <defs>
             <linearGradient id="heroArcIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#7455e8" stopOpacity="0.48" />
-              <stop offset="55%" stopColor="#35c6d8" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#302b63" stopOpacity="0" />
+              <stop offset="0%" stopColor="#0d9488" stopOpacity="0.48" />
+              <stop offset="55%" stopColor="#14b8a6" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#0e3835" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="heroArcStone" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#302b63" stopOpacity="0.24" />
+              <stop offset="0%" stopColor="#0d9488" stopOpacity="0.22" />
               <stop offset="100%" stopColor="#b9b3a6" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Outer slow-rotating calibration ring */}
           <g className="hero-orbit-outer">
             <ellipse
               cx="300"
-              cy="142"
+              cy="170"
               rx="258"
-              ry="104"
-              stroke="rgba(48, 43, 99, 0.11)"
-              strokeWidth="1"
-              strokeDasharray="3 8"
+              ry="132"
+              stroke="rgba(14, 56, 53, 0.1)"
+              strokeWidth="1.2"
+              strokeDasharray="4 9"
             />
             <ellipse
               cx="300"
-              cy="142"
+              cy="170"
               rx="258"
-              ry="104"
+              ry="132"
               stroke="url(#heroArcIndigo)"
-              strokeWidth="1.75"
+              strokeWidth="2"
               strokeLinecap="round"
-              strokeDasharray="128 980"
+              strokeDasharray="135 1020"
               className="hero-arc-sweep"
             />
           </g>
 
-          {/* Inner counter-rotating fine guide ring */}
           <g className="hero-orbit-inner">
             <ellipse
               cx="300"
-              cy="142"
-              rx="202"
-              ry="76"
+              cy="170"
+              rx="208"
+              ry="104"
               stroke="url(#heroArcStone)"
               strokeWidth="1"
               strokeDasharray="2 11"
             />
           </g>
 
-          {/* Editorial registration crosshairs */}
-          <g className="hero-crosshairs" stroke="rgba(48, 43, 99, 0.24)" strokeWidth="1">
-            <path d="M26 36h10M31 31v10" />
-            <path d="M564 236h10M569 231v10" />
-            <circle cx="534" cy="48" r="2.5" fill="rgba(53, 198, 216, 0.55)" stroke="none" className="hero-beacon-dot" />
-            <circle cx="64" cy="222" r="2.2" fill="rgba(116, 85, 232, 0.45)" stroke="none" className="hero-beacon-dot hero-beacon-dot-alt" />
+          <g className="hero-crosshairs" stroke="rgba(14, 56, 53, 0.22)" strokeWidth="1.2">
+            <circle cx="534" cy="64" r="3" fill="rgba(20, 184, 166, 0.55)" stroke="none" className="hero-beacon-dot" />
+            <circle cx="58" cy="264" r="2.8" fill="rgba(245, 158, 11, 0.55)" stroke="none" className="hero-beacon-dot hero-beacon-dot-alt" />
+            <path
+              d="M524 274l3-7 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"
+              fill="rgba(13, 148, 136, 0.3)"
+              stroke="none"
+              className="hero-beacon-dot"
+            />
+            <path
+              d="M68 58l2.5-5.5 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z"
+              fill="rgba(244, 114, 182, 0.36)"
+              stroke="none"
+              className="hero-beacon-dot hero-beacon-dot-alt"
+            />
           </g>
         </svg>
 
-        {/* Subtle drifting multilingual script glyphs */}
+        {/* Cute floating multilingual script badges */}
         <div className="hero-glyph-layer" aria-hidden="true">
-          <span className="hero-glyph hero-glyph-1">語</span>
+          <span className="hero-glyph hero-glyph-1">あ</span>
           <span className="hero-glyph hero-glyph-2">ñ</span>
           <span className="hero-glyph hero-glyph-3">é</span>
-          <span className="hero-glyph hero-glyph-4">文</span>
+          <span className="hero-glyph hero-glyph-4">語</span>
         </div>
 
-        {/* Live cycling exam vocabulary token */}
-        <div
-          className={`hero-lexicon-pill${isPaused ? " is-paused" : ""}`}
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div className="hero-lexicon-row" key={currentEntry.exam + currentEntry.term}>
-            <span className="hero-lexicon-tag">{currentEntry.exam}</span>
-            <strong className="hero-lexicon-term">{currentEntry.term}</strong>
-            <span className="hero-lexicon-gloss">{currentEntry.gloss}</span>
+        {/* Cute top-left greeting sticker */}
+        <div className="hero-sticker hero-sticker-greeting" aria-hidden="true">
+          <span className="hero-sticker-icon hero-sticker-icon-mint">
+            <Sparkles size={13} />
+          </span>
+          <span className="hero-sticker-text" key={currentEntry.id + "-greet"}>
+            {currentEntry.greeting}
+          </span>
+        </div>
+
+        {/* Cute top-right streak sticker */}
+        <div className="hero-sticker hero-sticker-streak" aria-hidden="true">
+          <span className="hero-sticker-icon hero-sticker-icon-amber">
+            <Flame size={14} />
+          </span>
+          <div className="hero-sticker-copy">
+            <strong>14-day streak</strong>
+            <span>Daily momentum</span>
           </div>
-          <span
-            key={`bar-${activeIndex}`}
-            className="hero-lexicon-progress"
-            aria-hidden="true"
-          />
         </div>
 
-        {/* Main tactile magazine-cutout collage */}
+        {/* Centerpiece: Tactile Interactive Study Card Stack */}
         <div className="hero-collage-float">
-          <Image
-            src="/images/hero-vocabulary.png"
-            alt="Editorial magazine-cutout typography spelling Vocabulary"
-            width={566}
-            height={132}
-            priority
-            className="hero-collage-image"
-          />
+          <div className="hero-deck-back hero-deck-back-1" aria-hidden="true" />
+          <div className="hero-deck-back hero-deck-back-2" aria-hidden="true" />
+
+          <div
+            className={`hero-study-card accent-${currentEntry.accent}`}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div className="hero-study-card-top">
+              <div className="hero-study-badges">
+                <span className="hero-lexicon-tag">{currentEntry.exam}</span>
+                <span className="hero-study-lang">{currentEntry.flagLabel}</span>
+              </div>
+
+              <button
+                type="button"
+                className={`hero-sound-chip${isSpeaking ? " is-speaking" : ""}`}
+                onClick={() => handleSpeakTerm(currentEntry)}
+                aria-label={`Listen to ${currentEntry.term}`}
+              >
+                <Volume2 size={14} aria-hidden="true" />
+                <span>{isSpeaking ? "Playing..." : "Listen"}</span>
+              </button>
+            </div>
+
+            <div className="hero-study-card-main" key={currentEntry.id}>
+              <div className="hero-study-term-row">
+                <strong className="hero-study-term">{currentEntry.term}</strong>
+                <span className="hero-study-reading">{currentEntry.reading}</span>
+              </div>
+              <p className="hero-study-gloss">
+                <CheckCircle2 size={15} className="hero-study-check" aria-hidden="true" />
+                <span>{currentEntry.gloss}</span>
+              </p>
+              <p className="hero-study-note">{currentEntry.note}</p>
+            </div>
+
+            <div className="hero-study-card-foot">
+              <div className="hero-study-xp">
+                <Heart size={13} className="hero-study-heart" aria-hidden="true" />
+                <span>+15 XP · Active recall</span>
+              </div>
+
+              <div className="hero-study-controls">
+                <div className="hero-study-dots" role="tablist" aria-label="Sample study cards">
+                  {LEXICON_ENTRIES.map((entry, idx) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeIndex}
+                      aria-label={`Show ${entry.exam} card: ${entry.term}`}
+                      className={`hero-study-dot${idx === activeIndex ? " is-active" : ""}`}
+                      onClick={() => setActiveIndex(idx)}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="hero-study-next"
+                  onClick={handleNextCard}
+                  aria-label="Next vocabulary card"
+                  title="Next card"
+                >
+                  <RotateCw size={13} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <span
+              key={`bar-${activeIndex}`}
+              className={`hero-lexicon-progress${isPaused ? " is-paused" : ""}`}
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
-        {/* Minimal timed-cadence pulse indicator */}
+        {/* Cute bottom-left audio sticker */}
         <div className="hero-cadence-pill" aria-hidden="true">
+          <span className="hero-sticker-icon hero-sticker-icon-cyan">
+            <Headphones size={13} />
+          </span>
           <span className="hero-cadence-bars">
             <i />
             <i />
             <i />
           </span>
-          <span>Timed checkpoints · Active recall</span>
+          <span>Soft native audio</span>
+        </div>
+
+        {/* Cute bottom-right mastery sticker */}
+        <div className="hero-sticker hero-sticker-mastery" aria-hidden="true">
+          <span className="hero-sticker-icon hero-sticker-icon-rose">
+            <Award size={14} />
+          </span>
+          <div className="hero-sticker-copy">
+            <strong>94% recall</strong>
+            <span>Guided hints</span>
+          </div>
         </div>
       </div>
 
       <figcaption className="hero-artwork-caption">
         <span>JLPT · DELE · DALF</span>
         <span aria-hidden="true" className="hero-caption-rule" />
-        <span>Lexicon, grammar &amp; reading</span>
+        <span>Interactive flashcards, audio &amp; hints</span>
       </figcaption>
     </figure>
   );
