@@ -10,13 +10,8 @@ import {
   ClipboardCheck,
   Compass,
   Flame,
-  GraduationCap,
-  Headphones,
   Languages,
-  Sparkles,
   Star,
-  Target,
-  Timer,
 } from "lucide-react";
 import Link from "next/link";
 import { HeroMotionStage } from "@/components/hero-motion-stage";
@@ -84,16 +79,11 @@ export function LandingContent({
         {/* Figma Hero Section */}
         <section className="hero-band" data-hero-flip-source>
           <div className="hero site-shell">
-            <div className="hero-eyebrow" data-motion="fade-up">
-              <span className="hero-eyebrow-dot" aria-hidden="true" />
-              <span>EXAM-FOCUSED PREPARATION</span>
-            </div>
-
             <div className="hero-top">
               <h1 className="hero-headline">
-                <span className="hero-line">Your journey to language mastery</span>{" "}
+                <span className="hero-line">Study for</span>
                 <span className="hero-accent-word">
-                  starts here
+                  your next exam
                   <svg
                     className="hero-accent-underline"
                     viewBox="0 0 220 14"
@@ -115,58 +105,30 @@ export function LandingContent({
 
             <div className="hero-bottom">
               <p className="hero-copy">
-                Exam-focused preparation for JLPT, DELE and DALF, paced around your target level, exam date and daily study time.
+                Build a study plan for JLPT, DELE or DALF around your level, target date and available study time.
               </p>
-                <div className="hero-actions">
+              <div className="hero-actions">
                 <Link className="button" href="/register">
-                  Start learning today <ArrowRight aria-hidden="true" size={17} />
+                  Start preparing <ArrowRight aria-hidden="true" size={17} />
                 </Link>
-                <Link className="button button-secondary" href="#programs">
-                  Explore our exams <ArrowDownRight aria-hidden="true" size={17} />
+                <Link className="text-link hero-secondary-link" href="#programs">
+                  Explore exams <ArrowDownRight aria-hidden="true" size={17} />
                 </Link>
               </div>
             </div>
 
-            {/* Inviting Scroll-Down Explorer Strip */}
             <div className="hero-scroll-dock" data-motion="fade-up" data-delay="180">
               <a className="hero-scroll-cue" href="#programs">
-                <span className="hero-scroll-mouse" aria-hidden="true">
-                  <ChevronsDown size={15} />
-                </span>
+                <ChevronsDown size={16} aria-hidden="true" />
                 <span>Scroll to explore</span>
               </a>
 
-              <div className="hero-peek-chips" aria-label="Jump to platform highlights">
-                <a className="hero-peek-chip" href="#programs">
-                  <span className="hero-peek-icon tone-teal" aria-hidden="true">
-                    <GraduationCap size={14} />
-                  </span>
-                  <span>3 Official Exams</span>
-                </a>
-                <a className="hero-peek-chip" href="#features">
-                  <span className="hero-peek-icon tone-amber" aria-hidden="true">
-                    <Sparkles size={14} />
-                  </span>
-                  <span>AI Role-Play Tutor</span>
-                </a>
-                <a className="hero-peek-chip" href="#method">
-                  <span className="hero-peek-icon tone-indigo" aria-hidden="true">
-                    <Target size={14} />
-                  </span>
-                  <span>Backward Study Plan</span>
-                </a>
-                <a className="hero-peek-chip" href="#practice">
-                  <span className="hero-peek-icon tone-rose" aria-hidden="true">
-                    <Headphones size={14} />
-                  </span>
-                  <span>Soft Voice Hints</span>
-                </a>
-                <a className="hero-peek-chip" href="#mock-exams">
-                  <span className="hero-peek-icon tone-cyan" aria-hidden="true">
-                    <Timer size={14} />
-                  </span>
-                  <span>Timed Mock Sets</span>
-                </a>
+              <div className="hero-exam-links" aria-label="Explore exam programs">
+                <Link href="#programs">JLPT</Link>
+                <span aria-hidden="true">·</span>
+                <Link href="#programs">DELE</Link>
+                <span aria-hidden="true">·</span>
+                <Link href="#programs">DALF</Link>
               </div>
             </div>
           </div>
@@ -506,7 +468,7 @@ export function LandingContent({
         {/* Figma Dark Teal CTA Banner */}
         <section className="dark-cta-banner" aria-label="Start preparing">
           <div className="site-shell">
-            <div className="dark-cta-inner" data-motion="fade-up">
+            <div className="dark-cta-inner">
               <h2 className="dark-cta-title">Ready to make progress?</h2>
               <p className="dark-cta-sub">
                 Build a plan for the exam ahead in less than two minutes.

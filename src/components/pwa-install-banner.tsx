@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, Share, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
+
+const DISMISSAL_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function PwaInstallBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -25,11 +27,17 @@ export function PwaInstallBanner() {
     if (isStandalone) return;
 
     // Check if user previously dismissed prompt
-    const dismissed = localStorage.getItem("fluentio_pwa_dismissed");
+    let dismissed = "";
+    try {
+      dismissed = localStorage.getItem("fluentio_pwa_dismissed") ?? "";
+    } catch {
+      // Storage may be unavailable in restricted browsing modes.
+    }
+
     if (dismissed) {
-      const dismissedTime = parseInt(dismissed, 10);
-      // Suppress for 7 days
-      if (Date.now() - dismissedTime < 7 * 24 * 60 * 60 * 1000) {
+      const dismissedTime = Number(dismissed);
+      const elapsed = Date.now() - dismissedTime;
+      if (Number.isFinite(dismissedTime) && elapsed >= 0 && elapsed < DISMISSAL_PERIOD_MS) {
         return;
       }
     }
@@ -54,7 +62,10 @@ export function PwaInstallBanner() {
         setIsIos(true);
         setShowBanner(true);
       }, 3000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      };
     }
 
     return () => {
@@ -67,10 +78,10 @@ export function PwaInstallBanner() {
     try {
       await deferredPrompt.prompt();
       const choiceResult = await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
       if (choiceResult.outcome === "accepted") {
         setShowBanner(false);
       }
-      setDeferredPrompt(null);
     } catch (err) {
       console.warn("Install prompt error:", err);
     }
@@ -97,8 +108,8 @@ export function PwaInstallBanner() {
           <strong>Install Fluentio</strong>
           <span>
             {isIos
-              ? "Tap Share ⎋ then 'Add to Home Screen' for the native mobile app experience."
-              : "Install as a native app for fast offline access and exam practice."}
+              ? "Tap Share, then Add to Home Screen for quick access to exam prep."
+              : "Add Fluentio to your home screen for quick access to exam prep."}
           </span>
         </div>
       </div>
@@ -113,11 +124,6 @@ export function PwaInstallBanner() {
             <Download size={14} aria-hidden="true" />
             <span>Install</span>
           </button>
-        )}
-        {isIos && (
-          <span className="pwa-ios-hint">
-            <Share size={13} aria-hidden="true" /> Share &gt; Add to Home
-          </span>
         )}
         <button
           type="button"

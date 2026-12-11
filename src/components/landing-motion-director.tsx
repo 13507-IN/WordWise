@@ -19,15 +19,6 @@ export function LandingMotionDirector() {
 
     root.classList.add("motion-ready");
 
-    // Immediately reveal elements already within the initial viewport
-    const viewportHeight = window.innerHeight;
-    revealNodes.forEach((node) => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < viewportHeight * 0.92) {
-        node.setAttribute("data-visible", "true");
-      }
-    });
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -46,6 +37,24 @@ export function LandingMotionDirector() {
       }
     });
 
+    const revealPassedNodes = () => {
+      const revealLine = window.innerHeight * 0.92;
+      revealNodes.forEach((node) => {
+        if (
+          node.getAttribute("data-visible") !== "true" &&
+          node.getBoundingClientRect().top < revealLine
+        ) {
+          node.setAttribute("data-visible", "true");
+          observer.unobserve(node);
+        }
+      });
+    };
+
+    const revealFallbackTimer = window.setTimeout(() => {
+      revealNodes.forEach((node) => node.setAttribute("data-visible", "true"));
+      observer.disconnect();
+    }, 2500);
+
     // Scroll-linked top progress hairline + hero 360 flip transition (GPU transform only)
     let scrollRaf: number | null = null;
     const heroSource = root.querySelector<HTMLElement>("[data-hero-flip-source]");
@@ -53,6 +62,9 @@ export function LandingMotionDirector() {
 
     const updateScrollProgress = () => {
       scrollRaf = null;
+      // Also reveal passed content on scroll so skipped observer callbacks cannot leave gaps.
+      revealPassedNodes();
+
       const bar = barRef.current;
       if (bar) {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -118,6 +130,7 @@ export function LandingMotionDirector() {
 
     return () => {
       observer.disconnect();
+      window.clearTimeout(revealFallbackTimer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (scrollRaf !== null) {

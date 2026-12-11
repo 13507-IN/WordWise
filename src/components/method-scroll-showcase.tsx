@@ -67,6 +67,18 @@ function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function subscribeCompactViewport(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia("(max-width: 900px)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getCompactViewportSnapshot() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(max-width: 900px)").matches;
+}
+
 function buildRevealWords(text: string) {
   const rawWords = text.split(" ");
   const totalChars = Math.max(text.length, 1);
@@ -137,6 +149,11 @@ export function MethodScrollShowcase() {
     getReducedMotionSnapshot,
     () => false,
   );
+  const isCompactViewport = useSyncExternalStore(
+    subscribeCompactViewport,
+    getCompactViewportSnapshot,
+    () => false,
+  );
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -181,7 +198,8 @@ export function MethodScrollShowcase() {
     };
   }, [reducedMotion]);
 
-  const progress = reducedMotion ? 1 : scrollProgress;
+  // The compact layout is a normal document flow, so keep all copy readable without scroll choreography.
+  const progress = reducedMotion || isCompactViewport ? 1 : scrollProgress;
 
   const jumpToStep = useCallback((stepIndex: number) => {
     const track = trackRef.current;
@@ -275,7 +293,7 @@ export function MethodScrollShowcase() {
 
             {/* Right-Hand Blank Space Visual Carousel Driven by Scroll */}
             <div
-              className={`how-visual-stage${step1Reached ? " is-revealed" : ""}`}
+              className={`how-visual-stage${headingVisible ? " is-revealed" : ""}`}
               aria-live="polite"
             >
               <div className="how-visual-viewport">
@@ -283,8 +301,13 @@ export function MethodScrollShowcase() {
                   const delta = idx - continuousSlide;
                   const translatePercent = delta * 108;
                   const scale = Math.max(0.9, 1 - Math.abs(delta) * 0.08);
-                  const opacity = step1Reached ? Math.max(0, 1 - Math.abs(delta) * 1.15) : 0;
-                  const isActive = step1Reached && Math.abs(delta) < 0.5;
+                  const isInitialSlide = !step1Reached && idx === 0;
+                  const opacity = step1Reached
+                    ? Math.max(0, 1 - Math.abs(delta) * 1.15)
+                    : isInitialSlide
+                      ? 1
+                      : 0;
+                  const isActive = (step1Reached && Math.abs(delta) < 0.5) || isInitialSlide;
                   const Icon = idx === 0 ? Compass : idx === 1 ? CalendarClock : TrendingUp;
 
                   return (
