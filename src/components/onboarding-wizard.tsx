@@ -125,8 +125,7 @@ export function OnboardingWizard({ initialValues }: {
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not generate your plan.");
-      router.replace("/dashboard");
-      router.refresh();
+      window.location.assign("/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not generate your plan.");
     } finally {

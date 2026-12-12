@@ -37,21 +37,25 @@ export function AuthForm({
   googleEnabled = false,
   initialValues,
   resetToken,
+  initialError = "",
+  initialEmail = "",
 }: {
   mode: Mode;
   googleEnabled?: boolean;
   initialValues?: { examLevelId?: string; examDate?: string; dailyMinutes?: string };
   resetToken?: string;
+  initialError?: string;
+  initialEmail?: string;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -86,13 +90,17 @@ export function AuthForm({
           ...(initialValues?.examDate ? { examDate: initialValues.examDate } : {}),
           ...(initialValues?.dailyMinutes ? { dailyMinutes: initialValues.dailyMinutes } : {}),
         }).toString();
-        router.push(query ? `/onboarding?${query}` : "/onboarding");
-        router.refresh();
+        window.location.assign(query ? `/onboarding?${query}` : "/onboarding");
         return;
       }
 
       if (mode === "login") {
         const result = await signIn("credentials", { email, password, redirect: false });
+        if (result?.code === "use_google") {
+          throw new Error(
+            "You previously registered with Google. Please follow that login method by clicking 'Continue with Google' below.",
+          );
+        }
         if (!result || result.error || result.ok === false) {
           throw new Error("Email or password is incorrect.");
         }
@@ -102,8 +110,7 @@ export function AuthForm({
         setRedirectMessage("Signing in… Opening your dashboard");
         startNavigationProgress();
 
-        router.replace("/dashboard");
-        router.refresh();
+        window.location.assign("/post-auth?intent=login");
         return;
       }
 
@@ -365,9 +372,15 @@ export function AuthForm({
             onClick={() => {
               redirectingRef.current = true;
               setIsRedirecting(true);
-              setRedirectMessage("Connecting with Google… Opening your dashboard");
+              setRedirectMessage(
+                isRegister
+                  ? "Connecting with Google… Checking your account"
+                  : "Connecting with Google… Opening your dashboard",
+              );
               startNavigationProgress();
-              signIn("google", { redirectTo: "/dashboard" });
+              signIn("google", {
+                redirectTo: isRegister ? "/post-auth?intent=register" : "/post-auth?intent=login",
+              });
             }}
           >
             {isRedirecting && redirectMessage.includes("Google") ? (

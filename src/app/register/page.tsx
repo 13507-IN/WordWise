@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { AuthLayout } from "@/components/auth-layout";
 import { auth, googleSignInEnabled } from "@/auth";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function RegisterPage({ searchParams }: Props) {
   const [session, query] = await Promise.all([auth(), searchParams]);
-  if (session) redirect("/onboarding");
+  if (session?.user?.id) {
+    const profile = await prisma.userProfile.findUnique({
+      where: { userId: session.user.id },
+      select: { onboardingComplete: true },
+    });
+    redirect(profile?.onboardingComplete ? "/dashboard?notice=already-registered" : "/onboarding");
+  }
 
   return (
     <AuthLayout

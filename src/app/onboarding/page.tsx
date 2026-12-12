@@ -14,6 +14,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
   const profile = await prisma.userProfile.findUnique({
     where: { userId: session.user.id },
     select: {
+      onboardingComplete: true,
       targetLevelId: true,
       examDate: true,
       dailyStudyMinutes: true,
@@ -22,6 +23,9 @@ export default async function OnboardingPage({ searchParams }: Props) {
       schedulePreference: true,
     },
   });
+  if (profile?.onboardingComplete && query.edit !== "1") {
+    redirect("/dashboard");
+  }
   const preferredDays = Array.isArray(profile?.preferredDays)
     ? profile.preferredDays.filter((day): day is number => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6)
     : undefined;

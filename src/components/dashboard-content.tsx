@@ -84,8 +84,15 @@ function TaskRows({ tasks, emptyText, onComplete }: {
   );
 }
 
-export function DashboardContent({ data }: { data: DashboardData }) {
+export function DashboardContent({
+  data,
+  notice,
+}: {
+  data: DashboardData;
+  notice?: string;
+}) {
   const router = useRouter();
+  const [showNotice, setShowNotice] = useState(notice === "already-registered");
 
   async function completeTask(taskId: string) {
     const response = await fetch(`/api/tasks/${taskId}`, { method: "PATCH" });
@@ -99,6 +106,31 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 
   return (
     <>
+      {showNotice && (
+        <div
+          className="status-banner status-banner-ok"
+          role="status"
+          style={{
+            marginBottom: "1rem",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+          }}
+        >
+          <span>
+            You’re already registered — we signed you right into your dashboard using Google.
+          </span>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => setShowNotice(false)}
+            style={{ border: 0, background: "transparent", cursor: "pointer", fontSize: "0.82rem" }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="app-title-row">
         <div>
           <h1>Preparation overview</h1>

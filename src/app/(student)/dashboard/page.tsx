@@ -14,9 +14,14 @@ function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }
 
-export default async function DashboardPage() {
-  const session = await auth();
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function DashboardPage({ searchParams }: Props) {
+  const [session, query] = await Promise.all([auth(), searchParams]);
   if (!session?.user?.id) redirect("/login");
+  const notice = typeof query.notice === "string" ? query.notice : undefined;
 
   const userId = session.user.id;
   const profile = await prisma.userProfile.findUnique({
@@ -166,5 +171,5 @@ export default async function DashboardPage() {
     },
   };
 
-  return <DashboardContent data={data} />;
+  return <DashboardContent data={data} notice={notice} />;
 }

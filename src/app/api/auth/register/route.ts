@@ -31,6 +31,35 @@ export async function POST(request: Request) {
   }
 
   try {
+    const existing = await prisma.user.findUnique({
+      where: { email: parsed.data.email },
+      select: {
+        id: true,
+        passwordHash: true,
+        accounts: { select: { provider: true } },
+      },
+    });
+    if (existing) {
+      if (!existing.passwordHash || existing.accounts.some((acc) => acc.provider === "google")) {
+        return NextResponse.json(
+          {
+            error:
+              "You already registered with Google. Please follow that login method using 'Continue with Google'.",
+            code: "USE_GOOGLE",
+          },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json(
+        {
+          error:
+            "You already registered with email and password. Please sign in with your password instead.",
+          code: "USE_EMAIL",
+        },
+        { status: 409 },
+      );
+    }
+
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
     const user = await prisma.user.create({
       data: {
