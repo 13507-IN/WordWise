@@ -93,7 +93,9 @@ export function AuthForm({
 
       if (mode === "login") {
         const result = await signIn("credentials", { email, password, redirect: false });
-        if (result?.error) throw new Error("Email or password is incorrect.");
+        if (!result || result.error || result.ok === false) {
+          throw new Error("Email or password is incorrect.");
+        }
 
         redirectingRef.current = true;
         setIsRedirecting(true);
@@ -248,8 +250,8 @@ export function AuthForm({
               className="auth-input auth-password-input"
               autoComplete={isRegister || isReset ? "new-password" : "current-password"}
               required
-              placeholder={isRegister || isReset ? "At least 10 characters" : "At least 8 characters"}
-              minLength={isRegister || isReset ? 10 : 8}
+              placeholder={isRegister || isReset ? "At least 10 characters" : "Enter your password"}
+              minLength={isRegister || isReset ? 10 : 1}
               maxLength={128}
               disabled={isFormLocked}
               value={password}

@@ -3,7 +3,7 @@
  * Provides offline resilience, asset caching, and mobile PWA installation capabilities.
  */
 
-const CACHE_NAME = "fluentio-pwa-v1";
+const CACHE_NAME = "fluentio-pwa-v2";
 
 const PRECACHE_ASSETS = [
   "/",

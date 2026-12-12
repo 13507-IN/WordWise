@@ -76,6 +76,8 @@ button {
 }
 
 .site-header {
+  position: relative;
+  z-index: 30;
   min-height: 76px;
   display: flex;
   align-items: center;
