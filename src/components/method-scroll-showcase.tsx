@@ -25,7 +25,7 @@ const STEPS: StepInfo[] = [
     metricLabel: "Target exam",
     metricValue: "JLPT N4 · 60 days",
     imageSrc: "/images/method-step-1.jpg",
-    imageAlt: "Illustration of exam target calibration with glowing compass and certification markers",
+    imageAlt: "Student studying at a desk surrounded by target, checklist, trophy, and progress icons",
   },
   {
     num: "02",
@@ -36,7 +36,7 @@ const STEPS: StepInfo[] = [
     metricLabel: "Today’s rhythm",
     metricValue: "35 min · Audio + Grammar",
     imageSrc: "/images/method-step-2.jpg",
-    imageAlt: "Illustration of layered daily study schedule cards and rhythmic progress waves",
+    imageAlt: "Interactive multilingual selection screen highlighting Japanese, Spanish, French, and global languages",
   },
   {
     num: "03",
@@ -47,7 +47,7 @@ const STEPS: StepInfo[] = [
     metricLabel: "Readiness trend",
     metricValue: "+18% Weak-spot gain",
     imageSrc: "/images/method-step-3.jpg",
-    imageAlt: "Illustration of upward readiness analytics curve and illuminated mastery nodes",
+    imageAlt: "Stack of Spanish, Japanese Kanji, and French certification study books",
   },
 ];
 

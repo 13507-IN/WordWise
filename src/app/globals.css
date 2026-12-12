@@ -5758,7 +5758,7 @@ button {
 .how-visual-viewport {
   position: relative;
   width: min(100%, 490px);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.14);
