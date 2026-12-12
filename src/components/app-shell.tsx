@@ -60,7 +60,7 @@ function Navigation({ close, role }: { close?: () => void; role?: string }) {
       <p className="nav-label">Account</p>
       <Link className={`app-nav-link${pathname === "/settings" ? " active" : ""}`} href="/settings" onClick={close}>
         <Settings2 aria-hidden="true" />
-        <span>Study preferences</span>
+        <span>Account &amp; settings</span>
       </Link>
       {role === "ADMIN" && (
         <>
@@ -108,7 +108,7 @@ export function AppShell({ name, email, role, children }: {
             <Brand />
           </div>
           <div className="app-topbar-crumb">
-            <span>{currentPage?.label ?? "Study preferences"}</span>
+            <span>{currentPage?.label ?? "Account & settings"}</span>
           </div>
           <div className="app-topbar-actions">
             <button

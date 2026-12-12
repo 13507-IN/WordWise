@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
   const userId = session.user.id;
 
-  if (!allowRequest(`challenge:${userId}`, 15, 60_000)) {
+  if (!(await allowRequest(`challenge:${userId}`, 15, 60_000))) {
     return NextResponse.json({ error: "Too many challenge requests. Try again shortly." }, { status: 429 });
   }
 

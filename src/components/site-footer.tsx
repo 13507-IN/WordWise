@@ -20,7 +20,10 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>Original practice material. Exam structures linked to their official authorities.</span>
-          <Link href="/privacy">Privacy</Link>
+          <div style={{ display: "flex", gap: "1.25rem", alignItems: "center" }}>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </div>
         </div>
         <p className="footer-brand" aria-hidden="true" data-motion="fade-up">Fluentio</p>
       </div>

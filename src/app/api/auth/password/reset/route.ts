@@ -12,7 +12,7 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const address = getRequestAddress(request);
-  if (!allowRequest(`reset:${address}`, 5, 60_000)) {
+  if (!(await allowRequest(`reset:${address}`, 5, 60_000))) {
     return NextResponse.json({ error: "Too many attempts. Try again in a minute." }, { status: 429 });
   }
   let body: unknown;

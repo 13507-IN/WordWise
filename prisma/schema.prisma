@@ -696,3 +696,11 @@ model StudyChallenge {
   @@index([challengerId, status])
   @@index([opponentId, status])
 }
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

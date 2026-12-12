@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { NavigationProgressBar } from "@/components/navigation-progress";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { PwaRegister } from "@/components/pwa-register";
+import { getAppBaseUrl } from "@/lib/email";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -15,6 +16,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getAppBaseUrl()),
   title: {
     default: "Fluentio | Prepare for the exam you chose",
     template: "%s | Fluentio",
@@ -22,6 +24,33 @@ export const metadata: Metadata = {
   description:
     "Exam-focused preparation plans and original practice for JLPT, DELE and DALF certifications with authentic pronunciation and AI tutoring.",
   applicationName: "Fluentio",
+  keywords: [
+    "JLPT practice",
+    "DELE exam prep",
+    "DALF preparation",
+    "Japanese study plan",
+    "Spanish certification",
+    "French certification",
+    "Fluentio",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Fluentio",
+    title: "Fluentio | Prepare for the exam you chose",
+    description:
+      "Structured JLPT, DELE and DALF study plans paced to your exam date with soft native audio, progressive hints and AI tutoring.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fluentio | Prepare for the exam you chose",
+    description:
+      "Structured JLPT, DELE and DALF study plans paced to your exam date with soft native audio, progressive hints and AI tutoring.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

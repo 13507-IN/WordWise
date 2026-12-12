@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   }
   const userId = session.user.id;
 
-  if (!allowRequest(`connect:${userId}`, 25, 60_000)) {
+  if (!(await allowRequest(`connect:${userId}`, 25, 60_000))) {
     return NextResponse.json({ error: "Too many connection requests. Try again shortly." }, { status: 429 });
   }
 

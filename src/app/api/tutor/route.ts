@@ -14,7 +14,7 @@ const requestSchema = z.object({
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to use the tutor." }, { status: 401 });
-  if (!allowRequest(`tutor:${session.user.id}`, 20, 60_000)) {
+  if (!(await allowRequest(`tutor:${session.user.id}`, 20, 60_000))) {
     return NextResponse.json({ error: "Tutor limit reached for this minute. Try again shortly." }, { status: 429 });
   }
   if (!process.env.AI_API_KEY) {

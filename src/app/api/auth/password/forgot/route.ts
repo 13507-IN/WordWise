@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isEmailConfigured, sendPasswordResetEmail } from "@/lib/email";
+import { logWarn } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { allowRequest, getRequestAddress } from "@/lib/rate-limit";
 
@@ -8,10 +10,10 @@ const schema = z.object({ email: z.email().trim().toLowerCase().max(254) });
 
 export async function POST(request: Request) {
   const address = getRequestAddress(request);
-  if (!allowRequest(`forgot:${address}`, 5, 60_000)) {
+  if (!(await allowRequest(`forgot:${address}`, 5, 60_000))) {
     return NextResponse.json({ error: "Too many attempts. Try again in a minute." }, { status: 429 });
   }
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+  if (!isEmailConfigured()) {
     return NextResponse.json({ error: "Password reset email is not configured on this server." }, { status: 503 });
   }
 
@@ -32,25 +34,10 @@ export async function POST(request: Request) {
       data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
     });
 
-    const resetUrl = new URL("/reset-password", process.env.AUTH_URL ?? "http://localhost:3000");
-    resetUrl.searchParams.set("token", token);
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM,
-        to: [user.email],
-        subject: "Reset your Fluentio password",
-        text: `Use this one-time link within 30 minutes to reset your password: ${resetUrl.toString()}`,
-      }),
-    });
-
-    if (!response.ok) {
+    const sent = await sendPasswordResetEmail(user.email, token);
+    if (!sent) {
       await prisma.passwordResetToken.delete({ where: { tokenHash } });
-      console.error("Password reset email could not be delivered.");
+      logWarn("password_reset_email_failed");
       return NextResponse.json({ error: "Password reset email could not be sent. Try again later." }, { status: 502 });
     }
   }

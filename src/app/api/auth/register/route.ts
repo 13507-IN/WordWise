@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isEmailConfigured, issueAndSendVerificationEmail } from "@/lib/email";
+import { logError, logWarn } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { allowRequest, getRequestAddress } from "@/lib/rate-limit";
 
@@ -12,7 +14,7 @@ const registrationSchema = z.object({
 
 export async function POST(request: Request) {
   const address = getRequestAddress(request);
-  if (!allowRequest(`register:${address}`, 5, 60_000)) {
+  if (!(await allowRequest(`register:${address}`, 5, 60_000))) {
     return NextResponse.json({ error: "Too many attempts. Try again in a minute." }, { status: 429 });
   }
 
@@ -39,12 +41,18 @@ export async function POST(request: Request) {
       },
       select: { id: true },
     });
+    if (isEmailConfigured()) {
+      void issueAndSendVerificationEmail(parsed.data.email).catch(() => {
+        logWarn("signup_verification_email_skipped");
+      });
+    }
+
     return NextResponse.json({ ok: true, userId: user.id }, { status: 201 });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
     }
-    console.error("Account registration failed.");
+    logError("account_registration_failed", error);
     return NextResponse.json({ error: "Account creation failed. Please try again." }, { status: 500 });
   }
 }

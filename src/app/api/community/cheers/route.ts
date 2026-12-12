@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   }
   const userId = session.user.id;
 
-  if (!allowRequest(`cheer:${userId}`, 30, 60_000)) {
+  if (!(await allowRequest(`cheer:${userId}`, 30, 60_000))) {
     return NextResponse.json({ error: "Slow down a bit before sending more cheers." }, { status: 429 });
   }
 
